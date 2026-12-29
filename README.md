@@ -27,6 +27,23 @@ v6.5.0 Beta9
 
 Last updated: 2026-12-29
 
+## Download the App (Installer Package)
+
+A standalone installer package is provided alongside the web version and distributed through Releases.
+
+1. Open the Releases page: https://github.com/weih64701/linomp/releases
+2. Open the latest release and scroll down to the **Assets** section.
+3. Pick the package for your platform:
+   - **Android**: download the `.APK` file, then install it on your device.
+   - **Windows x64**: download the `.zip` file, extract it, and run the application inside the folder.
+4. Optional: verify the SHA-256 checksum shown next to each asset before installing.
+
+The installer package is attached as a Release asset; it is not a plain file in the repository root.
+
+## About the Version Number
+
+The `v3.1.6` tag on a Release refers only to the standalone installer package (the Android APK and the Windows x64 zip). It is independent of the web app version. The web app is versioned separately (currently `v6.5.0 Beta9`), so the installer version and the web app version do not correspond to each other.
+
 ## Notes
 
 - `index.html` in the repository root is the complete offline single-file app; download it and open it directly in a browser.
