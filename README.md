@@ -25,6 +25,8 @@ https://weih64701.github.io/linomp/
 
 v6.5.0 Beta9
 
+Last updated: 2026-12-29
+
 ## Notes
 
 - `index.html` in the repository root is the complete offline single-file app; download it and open it directly in a browser.
