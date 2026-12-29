@@ -1,24 +1,24 @@
 # Lin OMP
 
-一款单文件网页音乐播放器，内置伴奏 / 人声分离提取功能，浏览器打开即用，无需安装。
+A single-file web music player with built-in vocal/instrumental stem separation. Runs in the browser — no installation required.
 
-## 在线访问
+## Live Demo
 
 https://weih64701.github.io/linomp/
 
-## 功能
+## Features
 
-- 在线音乐搜索与播放、歌单管理
-- 伴奏与人声分离提取
-- 均衡器、预设音效、空间音频
-- 倍速、变调、定时关闭
-- 唱片模式、沉浸模式等外观主题
+- Online music search & playback, playlist management
+- Vocal / instrumental stem separation
+- Equalizer, preset sound effects, spatial audio
+- Playback speed, pitch shift, sleep timer
+- Vinyl mode, immersive mode and other visual themes
 
-## 版本
+## Version
 
 v6.5.0 Beta9
 
-## 说明
+## Notes
 
-- 根目录 `index.html` 即为完整离线版单文件应用，可下载后在本地浏览器直接打开使用。
-- 在线音源、歌云同步等功能需联网；其余本地功能离线可用。
+- `index.html` in the repository root is the complete offline single-file app; download it and open it directly in a browser.
+- Online music sources and cloud playlist sync require a network connection; local features work offline.
