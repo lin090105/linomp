@@ -4,7 +4,7 @@ A single-file web music player with built-in vocal/instrumental stem separation.
 
 ## Live Demo
 
-https://weih64701.github.io/linomp/
+https://lin090105.github.io/linomp/
 
 ## Features
 
@@ -31,7 +31,7 @@ Last updated: 2026-12-29
 
 A standalone installer package is provided alongside the web version and distributed through Releases.
 
-1. Open the Releases page: https://github.com/weih64701/linomp/releases
+1. Open the Releases page: https://github.com/lin090105/linomp/releases
 2. Open the latest release and scroll down to the **Assets** section.
 3. Pick the package for your platform:
    - **Android**: download the `.APK` file, then install it on your device.
