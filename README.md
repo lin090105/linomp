@@ -1,4 +1,4 @@
-# OMP MusicPlayer
+# Lin OMP
 
 A single-file web music player with built-in vocal/instrumental stem separation. Runs in the browser — no installation required.
 
