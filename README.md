@@ -29,7 +29,7 @@ A standalone installer package is provided alongside the web version and distrib
 4. Optional: verify the SHA-256 checksum shown next to each asset before installing.
 The installer package is attached as a Release asset; it is not a plain file in the repository root.
 ## About the Version Number
-The `v3.1.6` tag on a Release refers only to the standalone installer package (the Android APK and the Windows x64 zip). It is independent of the web app version. The web app is versioned separately (currently `v6.5.0 Beta10`), so the installer version and the web app version do not correspond to each other.
+The `3.x.x` tag on a Release refers only to the standalone installer package (the Android APK and the Windows x64 zip). It is independent of the web app version. The web app is versioned separately (currently `v6.5.0 Beta10`), so the installer version and the web app version do not correspond to each other.
 ## Notes
 - `index.html` in the repository root is the complete offline single-file app; download it and open it directly in a browser.
 - Online music sources and cloud playlist sync require a network connection; local features work offline.
