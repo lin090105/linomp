@@ -1,5 +1,22 @@
 {
   "schema": 1,
-  "updatedAt": "2027-01-01T12:00:00+08:00",
-  "notices": []
+  "updatedAt": "2027-01-01T23:30:00+08:00",
+  "notices": [
+    {
+      "id": "welcome-6-5-0-beta",
+      "type": "announcement",
+      "channels": ["beta"],
+      "startsAt": "2027-01-01T00:00:00+08:00",
+      "popup": true,
+      "banner": true,
+      "title": {
+        "zh": "欢迎使用 Lin OMP6",
+        "en": "Welcome to Lin OMP6"
+      },
+      "content": {
+        "zh": "欢迎使用 Lin OMP6 Beta！感谢你一直以来的支持与陪伴，愿你在这里享受更轻松、更愉快的音乐体验。\n\n期待与你一起见证更多好用的功能。\n\n预计将于2027.2推出6.5.0正式版",
+        "en": "Welcome to Lin OMP6 Beta! Thank you for your continued support, and we hope you enjoy a smoother and more enjoyable music experience here.\n\nWe look forward to bringing you more useful features.\n\nThe official 6.5.0 release is expected in February 2027."
+      }
+    }
+  ]
 }
