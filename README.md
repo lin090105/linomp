@@ -25,7 +25,7 @@ A standalone installer package is provided alongside the web version and distrib
 2. Open the latest release and scroll down to the **Assets** section.
 3. Pick the package for your platform:
    - **Android**: download the `.APK` file, then install it on your device.
-   - **Windows x64**: download the `.zip` file, extract it, and run the application inside the folder.
+   - **Windows x64**: download the `.zip` file, extract it, and run the application inside the folder. Note: the Windows x64 desktop package is currently only available in the v3.1.6 release.
 4. Optional: verify the SHA-256 checksum shown next to each asset before installing.
 The installer package is attached as a Release asset; it is not a plain file in the repository root.
 ## About the Version Number
