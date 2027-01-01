@@ -4989,13 +4989,39 @@
             letter-spacing: normal !important;
         }
         /* 播放器内弹窗（定时/播放方式/倍速/音质/音效/伴唱/播放列表/设置面板/在线搜索/封面长按）跟随用户字体；
-           主界面弹窗（下载/用户中心/关于/历史/主界面教程/更新日志/旧版本/缓存进度/自定义API/验证/头像等
+           主界面弹窗（下载/用户中心/关于/历史/主界面教程/更新日志/旧版本/验证/头像等
            modal/overlay 类对话框）保持系统字体，不参与全局应用。
            例外：从播放器内打开的使用教程弹窗（.tutorial-overlay.player-above）随播放器弹窗一起跟随用户字体。
            采用容器继承方式（不加 !important）：span/div 等继承容器字体，
            音质 HQ/SQ 的 .quality-sci、中文说明等已有的直接规则仍优先生效，互不破坏。桌面端 + 移动端 */
         html.font-global-on .player-popup, html.font-global-on .online-search-popup, html.font-global-on .cover-longpress-overlay {
             font-family: var(--lyric-font-family, inherit);
+        }
+        /* 封面长按提示文字 / 拖拽导入提示文字跟随用户字体（提示自身带有固定系统字体或默认继承，需显式覆盖；仅全局应用开启时） */
+        html.font-global-on .cover-longpress-hint,
+        html.font-global-on .cover-drag-hint {
+            font-family: var(--lyric-font-family, inherit) !important;
+            letter-spacing: normal;
+        }
+        /* 云歌单导出 / 自定义API / 导入在线歌曲弹窗跟随用户字体（复用 custom-api 样式，仅全局应用开启时） */
+        html.font-global-on .custom-api-overlay .custom-api-modal {
+            font-family: var(--lyric-font-family, inherit);
+        }
+        html.font-global-on .custom-api-overlay .custom-api-modal button,
+        html.font-global-on .custom-api-overlay .custom-api-modal input,
+        html.font-global-on .custom-api-overlay .custom-api-modal select,
+        html.font-global-on .custom-api-overlay .custom-api-modal textarea {
+            font-family: inherit;
+        }
+        /* 清理缓存 / 导入歌曲 / 开关自恢复进度弹窗跟随用户字体 */
+        html.font-global-on .cache-progress-overlay .cache-progress-modal {
+            font-family: var(--lyric-font-family, inherit);
+        }
+        html.font-global-on .cache-progress-overlay .cache-progress-modal button,
+        html.font-global-on .cache-progress-overlay .cache-progress-modal input,
+        html.font-global-on .cache-progress-overlay .cache-progress-modal select,
+        html.font-global-on .cache-progress-overlay .cache-progress-modal textarea {
+            font-family: inherit;
         }
         /* 从播放器内打开的使用教程 / 播放历史弹窗（.player-above）跟随用户字体；
            主界面打开的弹窗不带 .player-above，仍保持系统字体。.tutorial-kbd 键帽保持等宽字体。 */
@@ -5043,6 +5069,12 @@
         html.font-global-on.no-faux-bold .player-popup *,
         html.font-global-on.no-faux-bold .online-search-popup,
         html.font-global-on.no-faux-bold .online-search-popup *,
+        html.font-global-on.no-faux-bold .cover-longpress-hint,
+        html.font-global-on.no-faux-bold .cover-drag-hint,
+        html.font-global-on.no-faux-bold .custom-api-overlay .custom-api-modal,
+        html.font-global-on.no-faux-bold .custom-api-overlay .custom-api-modal *,
+        html.font-global-on.no-faux-bold .cache-progress-overlay .cache-progress-modal,
+        html.font-global-on.no-faux-bold .cache-progress-overlay .cache-progress-modal *,
         html.font-global-on.no-faux-bold .toast, html.font-global-on.no-faux-bold .long-press-hint,
         html.font-global-on.no-faux-bold .custom-api-toast,
         html.font-global-on.no-faux-bold #playerToast, html.font-global-on.no-faux-bold #playerTopToast,
@@ -8560,6 +8592,8 @@ html.dark-mode .tutorial-search-empty { color: #94a3b8; }
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -14650,7 +14684,10 @@ html[lang="en"] .eq-preset-row::before {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset -1px -1px 0 rgba(255, 255, 255, 0.08) !important;
     }
 }/* 软件下载弹窗 */
-.download-modal {
+#downloadOverlay {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}.download-modal {
     max-width: 400px;
     padding: 20px 22px 26px;
     background: rgba(30, 30, 40, 0.88) !important;
@@ -17664,7 +17701,9 @@ html.dark-mode #betaSwitchBtn {
 
 /* ===== 主题色按钮 hover：最终对齐用户中心按钮（ID 权重 + 末位覆盖，勿前移） ===== */
 #themeBtn.theme-btn:hover,
-#themeBtn.theme-btn:focus-visible {
+#themeBtn.theme-btn:focus-visible,
+#noticeBtn.theme-btn:hover,
+#noticeBtn.theme-btn:focus-visible {
     border: 1.5px solid var(--primary) !important;
     border-color: var(--primary) !important;
     background: var(--border) !important;
@@ -17673,7 +17712,9 @@ html.dark-mode #betaSwitchBtn {
     box-shadow: var(--shadow) !important;
 }
 #themeBtn.theme-btn:hover svg,
-#themeBtn.theme-btn:focus-visible svg {
+#themeBtn.theme-btn:focus-visible svg,
+#noticeBtn.theme-btn:hover svg,
+#noticeBtn.theme-btn:focus-visible svg {
     color: var(--primary) !important;
 }
 
@@ -18469,6 +18510,13 @@ html.font-global-on.no-faux-bold #lyricFontPopup .lyric-font-popup-close { font-
         flex: 1 1 auto; min-height: 0;
         max-height: calc(60vh - 114px);
         margin: 0 -2px; padding: 0 2px 2px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    #lyricFontPopup .lyric-font-popup-list::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
     }
     html.performance-mode #lyricFontPopup {
         left: 0 !important;
@@ -20285,6 +20333,884 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
         border-radius: 18px !important;
     }
 }
+
+/* ===== 公告与维护通知 ===== */
+/* 公告铃铛 + 主题色设置：合并胶囊按钮（左通知 / 右主题色） */
+.header-actions .theme-notice-group {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    flex: 0 0 auto;
+    width: var(--theme-notice-width, 88px);
+    height: 44px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--border) !important;
+    border-radius: 25px !important;
+    background: var(--card-bg) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.header-actions .theme-notice-group::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 18px;
+    background: var(--text-secondary);
+    opacity: 0.45;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+}
+.header-actions .theme-notice-group:hover {
+    border-color: var(--primary) !important;
+    box-shadow: var(--shadow) !important;
+    transform: translateY(-1px) !important;
+}
+.header-actions .theme-notice-group:focus-within {
+    border-color: var(--primary) !important;
+    box-shadow: var(--shadow) !important;
+}
+.header-actions .theme-notice-group > .theme-btn,
+.header-actions .theme-notice-group > #themeBtn.theme-btn,
+.header-actions .theme-notice-group > #noticeBtn.theme-btn {
+    position: relative;
+    flex: 1 1 0 !important;
+    width: 50% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text-secondary) !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 1;
+}
+.header-actions .theme-notice-group > .theme-btn:hover,
+.header-actions .theme-notice-group > .theme-btn:focus-visible,
+.header-actions .theme-notice-group > #themeBtn.theme-btn:hover,
+.header-actions .theme-notice-group > #themeBtn.theme-btn:focus-visible,
+.header-actions .theme-notice-group > #noticeBtn.theme-btn:hover,
+.header-actions .theme-notice-group > #noticeBtn.theme-btn:focus-visible {
+    border: none !important;
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.12) !important;
+    color: var(--primary) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    outline: none !important;
+}
+.header-actions .theme-notice-group > .theme-btn:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary) !important;
+}
+.header-actions .theme-notice-group > .theme-btn:active {
+    transform: none !important;
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.18) !important;
+}
+.header-actions .theme-notice-group > .theme-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    transition: transform 0.15s ease, color 0.2s ease;
+}
+.header-actions .theme-notice-group > .theme-btn:active svg {
+    transform: scale(0.9);
+}
+.header-actions .theme-notice-group > .theme-btn:hover svg,
+.header-actions .theme-notice-group > .theme-btn:focus-visible svg {
+    color: var(--primary) !important;
+}
+.notice-btn .notice-bell-dot {
+    position: absolute;
+    top: 7px;
+    left: calc(50% + 4px);
+    right: auto;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--danger, #ef4444);
+    box-shadow: 0 0 0 2px var(--card-bg, #fff);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    pointer-events: none;
+}
+.notice-btn .notice-bell-dot.show {
+    opacity: 1;
+    transform: scale(1);
+}
+.notice-btn .notice-bell-dot.maintenance {
+    background: #f59e0b;
+}
+.notice-popover {
+    width: min(380px, calc(100vw - 24px));
+    min-width: 0 !important;
+    max-height: min(72vh, 560px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--text);
+    transform-origin: top right;
+    transform: translateY(-10px) scale(0.86);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.24s, height 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.notice-popover.active {
+    visibility: visible;
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s, height 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.notice-popover:focus {
+    outline: none;
+}
+.notice-popover.notice-popover-pop {
+    transition: none !important;
+    animation: noticePopoverPopIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+#themePopover:not(.active) {
+    transform: translateY(-10px) scale(0.86);
+}
+#themePopover.theme-popover-pop {
+    transition: none !important;
+    visibility: visible !important;
+    animation: noticePopoverPopIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes noticePopoverPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.86);
+    }
+    55% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.025);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.notice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+.notice-popover .notice-title {
+    flex: 1;
+    margin-bottom: 0 !important;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.notice-refresh-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.notice-refresh-btn:hover:not(:disabled) {
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--text);
+}
+.notice-refresh-btn:active:not(:disabled),
+.notice-refresh-btn.loading {
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.16);
+    color: var(--primary);
+}
+.notice-refresh-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.notice-refresh-btn:active:not(:disabled) {
+    transform: scale(0.92);
+}
+.notice-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.notice-refresh-btn svg {
+    width: 18px;
+    height: 18px;
+}
+.notice-refresh-btn.loading svg {
+    animation: noticeRefreshSpin 0.8s linear infinite;
+}
+@keyframes noticeRefreshSpin {
+    to { transform: rotate(360deg); }
+}
+.notice-list-view {
+    min-height: 0;
+    flex: 1 1 auto;
+}
+.notice-list-view[hidden],
+.notice-detail[hidden],
+.notice-detail-link[hidden] {
+    display: none !important;
+}
+.notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(52vh, 410px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1px 2px 2px 1px;
+    margin-right: -2px;
+}
+.notice-item {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(var(--primary-rgb, 99, 102, 241), 0.13);
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.065);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.notice-item:hover {
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
+    border-color: rgba(var(--primary-rgb, 99, 102, 241), 0.26);
+}
+.notice-item:active {
+    transform: scale(0.985);
+}
+.notice-item.maintenance {
+    border-color: rgba(245, 158, 11, 0.28);
+    background: rgba(245, 158, 11, 0.09);
+}
+.notice-item.maintenance:hover {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.4);
+}
+.notice-item.ended {
+    opacity: 0.72;
+}
+.notice-item-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.notice-item-main:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+.notice-item-delete {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    margin: -2px -4px 0 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    opacity: 0.6;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+.notice-item-delete:hover {
+    opacity: 1;
+    color: var(--danger, #ef4444);
+    background: rgba(239, 68, 68, 0.12);
+}
+.notice-item-delete:active {
+    transform: scale(0.9);
+}
+.notice-item-delete:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+.notice-item-delete svg {
+    width: 15px;
+    height: 15px;
+}
+.notice-item-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.notice-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.14);
+    color: var(--primary);
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.notice-badge.maintenance {
+    background: rgba(245, 158, 11, 0.17);
+    color: #d97706;
+}
+html.dark-mode .notice-badge.maintenance {
+    color: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+    html:not(.light-mode) .notice-badge.maintenance {
+        color: #fbbf24;
+    }
+}
+.notice-badge.ended {
+    background: rgba(148, 163, 184, 0.18);
+    color: var(--text-secondary);
+}
+.notice-item-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.notice-unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--danger, #ef4444);
+    flex-shrink: 0;
+    margin-left: 2px;
+}
+.notice-item-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 3px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    word-break: break-word;
+}
+.notice-item-time {
+    margin-top: 4px;
+    font-size: 0.66rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    opacity: 0.72;
+}
+.notice-empty {
+    padding: 26px 10px;
+    text-align: center;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+.notice-status {
+    min-height: 1.1em;
+    margin-top: 8px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 0.66rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.notice-status.error {
+    color: var(--danger, #ef4444);
+    opacity: 1;
+}
+.notice-detail {
+    max-height: min(58vh, 450px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1px 2px 2px 1px;
+    margin-right: -2px;
+}
+.notice-detail-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.notice-detail-bar .notice-back-btn {
+    margin-bottom: 0;
+}
+.notice-detail-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    padding: 2px 5px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.78;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+.notice-detail-delete:hover {
+    opacity: 1;
+    color: var(--danger, #ef4444);
+    background: rgba(239, 68, 68, 0.11);
+}
+.notice-detail-delete:active {
+    transform: scale(0.94);
+}
+.notice-detail-delete:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+.notice-detail-delete svg {
+    width: 14px;
+    height: 14px;
+}
+.notice-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    margin-bottom: 8px;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.notice-back-btn:hover {
+    opacity: 0.78;
+}
+.notice-back-btn:active {
+    transform: scale(0.96);
+}
+.notice-back-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.notice-detail-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+.notice-detail-head .notice-badge {
+    margin-top: 2px;
+}
+.notice-detail-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text);
+    word-break: break-word;
+}
+.notice-detail-meta {
+    margin: 2px 0 10px;
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    opacity: 0.8;
+}
+.notice-detail-content {
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--primary-rgb, 99, 102, 241), 0.10);
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.045);
+    font-size: 0.82rem;
+    line-height: 1.72;
+    color: var(--text);
+    white-space: normal;
+    word-break: break-word;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -webkit-touch-callout: default !important;
+}
+/* 公告正文排版 */
+.notice-rich-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.notice-rich-p {
+    margin: 0;
+    white-space: pre-line;
+}
+.notice-rich-lead {
+    font-weight: 500;
+}
+.notice-rich-heading {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+}
+.notice-rich-list {
+    margin: 0;
+    padding-left: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.notice-rich-list li {
+    padding-left: 0.1em;
+}
+.notice-rich-list li::marker {
+    color: var(--primary);
+    font-weight: 600;
+}
+.notice-rich-body strong {
+    font-weight: 700;
+    color: var(--text);
+}
+.notice-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb, 99, 102, 241), 0.25);
+}
+.notice-detail-link:hover {
+    background: var(--primary-hover);
+}
+/* 主界面顶部维护/公告横幅 */
+.maintenance-banner-wrap {
+    margin-top: 52px;
+    margin-bottom: 14px;
+    overflow: visible;
+    transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.28s ease, margin-bottom 0.28s ease, opacity 0.2s ease, transform 0.28s ease;
+}
+.maintenance-banner-wrap[hidden] {
+    display: none !important;
+}
+.maintenance-banner-wrap.banner-animating {
+    overflow: hidden;
+}
+.maintenance-banner-wrap.banner-collapsed {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    pointer-events: none;
+}
+.maintenance-banner-wrap.banner-entering .maintenance-banner {
+    animation: maintenanceBannerPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes maintenanceBannerPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.94);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.015);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.maintenance-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    background: rgba(245, 158, 11, 0.10);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.maintenance-banner:hover {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+}
+.maintenance-banner.is-announcement {
+    border-color: rgba(var(--primary-rgb, 99, 102, 241), 0.28);
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.09);
+}
+.maintenance-banner.is-announcement:hover {
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.14);
+    border-color: rgba(var(--primary-rgb, 99, 102, 241), 0.42);
+}
+.maintenance-banner-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245, 158, 11, 0.18);
+    color: #d97706;
+}
+.maintenance-banner.is-announcement .maintenance-banner-icon {
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.15);
+    color: var(--primary);
+}
+html.dark-mode .maintenance-banner-icon {
+    color: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+    html:not(.light-mode) .maintenance-banner-icon {
+        color: #fbbf24;
+    }
+}
+.maintenance-banner-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.maintenance-banner-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.maintenance-banner-title {
+    font-size: 0.83rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.maintenance-banner-desc {
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.maintenance-banner-action {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #d97706;
+    white-space: nowrap;
+}
+.maintenance-banner.is-announcement .maintenance-banner-action {
+    color: var(--primary);
+}
+html.dark-mode .maintenance-banner-action {
+    color: #fbbf24;
+}
+html.dark-mode .maintenance-banner.is-announcement .maintenance-banner-action {
+    color: var(--primary);
+}
+@media (prefers-color-scheme: dark) {
+    html:not(.light-mode) .maintenance-banner-action {
+        color: #fbbf24;
+    }
+    html:not(.light-mode) .maintenance-banner.is-announcement .maintenance-banner-action {
+        color: var(--primary);
+    }
+}
+.maintenance-banner-close {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+}
+.maintenance-banner-close:hover {
+    background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
+    color: var(--text);
+}
+.maintenance-banner-close[hidden] {
+    display: none !important;
+}
+@media (min-width: 769px) {
+    .header-actions .header-play-btn {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+}
+@media (max-width: 768px) {
+    .header-actions .theme-notice-group {
+        width: 92px !important;
+        height: 44px !important;
+        border-radius: 22px !important;
+    }
+    .header-actions .theme-notice-group > .theme-btn svg {
+        width: 19px !important;
+        height: 19px !important;
+    }
+    .maintenance-banner-wrap {
+        margin-top: 0;
+    }
+    .notice-popover {
+        padding: 12px !important;
+    }
+    .notice-list {
+        max-height: min(50vh, 380px);
+    }
+    .notice-detail {
+        max-height: min(56vh, 420px);
+    }
+    .maintenance-banner {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+    .maintenance-banner-action {
+        font-size: 0.7rem;
+    }
+    .notice-detail-content {
+        padding: 10px 11px;
+    }
+    .notice-item-delete {
+        width: 34px;
+        height: 34px;
+        margin: -4px -6px 0 0;
+    }
+    .notice-item-delete svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+@media (max-width: 380px) {
+    .maintenance-banner-action {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .notice-refresh-btn.loading svg {
+        animation: none;
+        opacity: 0.65;
+    }
+    .maintenance-banner-wrap {
+        transition: none !important;
+    }
+    .maintenance-banner-wrap.banner-entering .maintenance-banner {
+        animation: none !important;
+    }
+    .notice-popover {
+        transition: none !important;
+    }
+    .notice-popover.notice-popover-pop {
+        animation: none !important;
+    }
+    #themePopover.theme-popover-pop {
+        animation: none !important;
+    }
+    #themePopover {
+        transition: none !important;
+    }
+}
+html.performance-mode .notice-refresh-btn.loading svg {
+    animation: none;
+    opacity: 0.65;
+}
+/* 用户中心：头像与用户名并排，用户名直接位于头像右侧 */
+.user-center-profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+/* 标题栏与头像/用户名之间的间距（用父级 padding-top 避免 margin 折叠） */
+.user-center-content {
+    padding-top: 12px;
+}
+.user-center-profile-row .avatar-upload {
+    margin: 0;
+}
+.user-center-profile-row #usernameInput {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: calc(100% - 100px);
+    min-width: 0;
+    margin-bottom: 0;
+    padding: 6px 0;
+    text-align: center !important;
+    font-size: 1.6rem !important;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.user-center-profile-row #usernameInput.is-truncated {
+    text-align: left !important;
+}
 </style>
 <script>
 /* 首次使用：根据 IP 所在地区自动设置界面语言（仅自动执行一次并持久化） */
@@ -20371,9 +21297,16 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
     </svg>
     <span class="player-label">进入音乐播放器</span>
 </button>
-        <button class="theme-btn" id="themeBtn" title="主题色" aria-label="主题色">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4h2a4 4 0 0 0 4-4 10 10 0 0 0-10-8z"/></svg>
-        </button>
+        <!-- 公告铃铛 + 主题色设置：合并胶囊按钮（左：通知，右：主题色） -->
+        <div class="theme-notice-group" id="themeNoticeGroup">
+            <button class="theme-btn notice-btn no-i18n" id="noticeBtn" title="公告与维护" aria-label="公告与维护">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="notice-bell-dot" id="noticeBellDot"></span>
+            </button>
+            <button class="theme-btn" id="themeBtn" title="主题色" aria-label="主题色">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4h2a4 4 0 0 0 4-4 10 10 0 0 0-10-8z"/></svg>
+            </button>
+        </div>
         <div class="theme-popover" id="themePopover">
             <div class="theme-popover-title">预设主题色</div>
             <div class="theme-color-grid" id="themeColorGrid"></div>
@@ -20456,6 +21389,38 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
                 </label>
             </div>
         </div>
+        <!-- 公告与维护：通知面板 -->
+        <div class="theme-popover notice-popover no-i18n" id="noticePopover" role="dialog" aria-label="公告与维护" aria-hidden="true" tabindex="-1">
+            <div class="notice-head">
+                <div class="theme-popover-title notice-title" id="noticePanelTitle">公告与维护</div>
+                <button type="button" class="notice-refresh-btn" id="noticeRefreshBtn" title="刷新公告" aria-label="刷新公告">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                </button>
+            </div>
+            <div class="notice-list-view" id="noticeListView">
+                <div class="notice-list" id="noticeList"></div>
+            </div>
+            <div class="notice-detail" id="noticeDetailView" hidden>
+                <div class="notice-detail-bar">
+                    <button type="button" class="notice-back-btn" id="noticeBackBtn">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        <span id="noticeBackLabel">返回列表</span>
+                    </button>
+                    <button type="button" class="notice-detail-delete" id="noticeDetailDeleteBtn" title="删除通知" aria-label="删除通知">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        <span id="noticeDetailDeleteLabel">删除</span>
+                    </button>
+                </div>
+                <div class="notice-detail-head">
+                    <span class="notice-badge" id="noticeDetailBadge"></span>
+                    <span class="notice-detail-title" id="noticeDetailTitle"></span>
+                </div>
+                <div class="notice-detail-meta" id="noticeDetailMeta"></div>
+                <div class="notice-detail-content" id="noticeDetailContent"></div>
+                <a class="notice-detail-link" id="noticeDetailLink" target="_blank" rel="noopener noreferrer" hidden></a>
+            </div>
+            <div class="notice-status" id="noticeStatus"></div>
+        </div>
         <button class="user-center-btn" id="userCenterBtn">
             <div class="avatar-wrapper">
                 <div class="avatar" id="headerAvatar"><svg viewBox="0 0 24 24" fill="currentColor" style="width:60%;height:60%"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 19.5c0-3.9 3.4-6 7.5-6s7.5 2.1 7.5 6z"/></svg></div>
@@ -20471,6 +21436,20 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
     </div>
 
     <div class="container">
+        <!-- 公告与维护通知：主界面顶部横幅 -->
+        <div class="maintenance-banner-wrap no-i18n" id="maintenanceBannerWrap" hidden>
+            <div class="maintenance-banner" id="maintenanceBanner">
+                <span class="maintenance-banner-icon" id="maintenanceBannerIcon"></span>
+                <button type="button" class="maintenance-banner-main" id="maintenanceBannerMain">
+                    <span class="maintenance-banner-text">
+                        <span class="maintenance-banner-title" id="maintenanceBannerTitle"></span>
+                        <span class="maintenance-banner-desc" id="maintenanceBannerDesc"></span>
+                    </span>
+                    <span class="maintenance-banner-action" id="maintenanceBannerAction">查看详情</span>
+                </button>
+                <button type="button" class="maintenance-banner-close" id="maintenanceBannerClose" title="关闭" aria-label="关闭">×</button>
+            </div>
+        </div>
         <!-- 头部 -->
         <div class="header">
             <div class="icon-wrapper">
@@ -20897,16 +21876,18 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
             </div>
             <input type="file" id="accountRestoreInput" accept=".json,application/json" style="display:none;">
             <div class="user-center-content">
-                <div class="avatar-upload-wrapper">
-                    <div class="avatar-upload" id="avatarUpload">
-                        <div class="avatar-placeholder" id="avatarPlaceholder"><svg viewBox="0 0 24 24" fill="currentColor" style="width:60%;height:60%"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 19.5c0-3.9 3.4-6 7.5-6s7.5 2.1 7.5 6z"/></svg></div>
-                        <div class="avatar-overlay">更换</div>
+                <div class="user-center-profile-row">
+                    <div class="avatar-upload-wrapper">
+                        <div class="avatar-upload" id="avatarUpload">
+                            <div class="avatar-placeholder" id="avatarPlaceholder"><svg viewBox="0 0 24 24" fill="currentColor" style="width:60%;height:60%"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 19.5c0-3.9 3.4-6 7.5-6s7.5 2.1 7.5 6z"/></svg></div>
+                            <div class="avatar-overlay">更换</div>
+                        </div>
+                        <span class="user-level-dot" id="userCenterLevelDot"></span>
+                        <span class="uc-vip-crown" id="ucVipCrown" aria-hidden="true">👑</span>
                     </div>
-                    <span class="user-level-dot" id="userCenterLevelDot"></span>
-                    <span class="uc-vip-crown" id="ucVipCrown" aria-hidden="true">👑</span>
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+                    <input type="text" class="username-input" id="usernameInput" placeholder="自定义用户名" maxlength="20">
                 </div>
-                <input type="file" id="avatarInput" accept="image/*" style="display:none;">
-                <input type="text" class="username-input" id="usernameInput" placeholder="自定义用户名" maxlength="20">
                 <div class="user-ip-text">IP：<span id="userIpDisplay">检测中…</span></div>
                 <div class="user-id-display">
                     <span class="label">ID</span>
@@ -20958,7 +21939,7 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
                         <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/></svg>
                     </div>
                     <div class="about-app-name" id="aboutAppName">Lin OMP</div>
-                    <div class="about-app-version" id="aboutAppVersion">2701.01140</div>
+                    <div class="about-app-version" id="aboutAppVersion">2701.01150</div>
                     <p class="about-intro" id="aboutIntro">收藏心动，旋律常伴</p>
                     <p class="about-contact" id="aboutContact">Lin &amp; AI辅助开发 / 邮箱：wlinlin2009@gmail.com</p>
                     <a class="about-github-link" href="https://github.com/lin090105/linomp" target="_blank" rel="noopener noreferrer">
@@ -21585,6 +22566,7 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
                             <li><strong>自定义音效：</strong>均衡器支持新增、重命名、删除和保存预设，并校验名称。</li>
                             <li><strong>旁路音频：</strong>开启后绕过均衡器、伴奏分离、空间音频和沉浸混响等处理，关闭后恢复原来的音效和状态。</li>
                             <li><strong>多语言切换：</strong>新增简体中文和 English 语言切换，界面、按钮、提示和相关文案支持英文显示。</li>
+                            <li><strong>公告与维护：</strong>新增通知中心，支持公告与维护通知、主界面横幅、未读红点、新公告提示、手动刷新以及已读和删除管理；公告自动获取并支持中英文，维护通知会在播放器内提醒。</li>
                             <li><strong>账户管理：</strong>用户中心新增管理入口，可导出账户、恢复账户、清除账户数据；清除时保留头像、昵称和 ID。</li>
                             <li><strong>成长等级：</strong>新增成长等级满级庆典；不同等级有每日提取次数上限，V8 及以上不限制。</li>
                             <li><strong>播放历史记录：</strong>记录上限提升到 999 条，并显示 999+。</li>
@@ -21820,7 +22802,7 @@ html.material-acrylic:not(.performance-mode) .history-overlay.player-above .hist
                 <button class="oldversion-close-btn" id="closeBetaVersionBtn" title="关闭">×</button>
             </div>
             <div class="oldversion-intro" id="betaIntro">Beta 版可能存在不稳定情况，为控制切换风险并保证内测质量，以及让爱好此App的用户及时拥有最新体验，以下条件同时满足后，即可切换至 Beta 版本。</div>
-            <div class="beta-already-hint" id="betaAlreadyHint">当前已是Beta版（2701.01140），无需切换</div>
+            <div class="beta-already-hint" id="betaAlreadyHint">当前已是Beta版（2701.01150），无需切换</div>
             <div class="beta-requirements">
                 <div class="beta-req" id="betaReqLevel">
                     <span class="beta-req-icon"></span>
@@ -24424,9 +25406,35 @@ const accompVol = isMobile ? 100 : 70;
             }
 
             // ==================== 用户中心 ====================
+            var usernameMeasureCanvas = null;
+            function syncUsernameInputWidth() {
+                if (!usernameInput) return;
+                var cs = window.getComputedStyle(usernameInput);
+                if (!usernameMeasureCanvas) usernameMeasureCanvas = document.createElement('canvas');
+                var ctx = usernameMeasureCanvas.getContext('2d');
+                ctx.font = (cs.fontWeight || '700') + ' ' + (cs.fontSize || '24px') + ' ' + (cs.fontFamily || 'sans-serif');
+                var text = usernameInput.value || usernameInput.placeholder || '';
+                var textW = ctx.measureText(text).width;
+                var rowW = usernameInput.parentElement ? usernameInput.parentElement.clientWidth : 340;
+                var maxW = Math.max(96, rowW - 110);
+                var minW = Math.max(48, parseFloat(cs.fontSize || 24) * 2);
+                var truncated = (Math.ceil(textW) + 4) > maxW;
+                var w = Math.max(minW, Math.min(maxW, Math.ceil(textW) + 4));
+                usernameInput.style.width = w + 'px';
+                usernameInput.classList.toggle('is-truncated', truncated);
+            }
+            if (usernameInput) {
+                usernameInput.addEventListener('input', syncUsernameInputWidth);
+                usernameInput.addEventListener('blur', function() {
+                    usernameInput.scrollLeft = 0;
+                    syncUsernameInputWidth();
+                });
+            }
+            window.addEventListener('resize', syncUsernameInputWidth);
             function renderUserCenter() {
                 userIdDisplay.textContent = User.data.id;
                 usernameInput.value = User.data.username;
+                syncUsernameInputWidth();
 
                 if (User.data.avatar) {
                     avatarPlaceholder.innerHTML = `<img src="${User.data.avatar}" alt="头像">`;
@@ -24945,7 +25953,7 @@ const accompVol = isMobile ? 100 : 70;
             function openAboutOverlay() {
                 if (!aboutOverlay) return;
                 if (aboutAppVersion) {
-                    aboutAppVersion.textContent = window.__LINOMP_INTERNAL_VERSION || '2701.01140';
+                    aboutAppVersion.textContent = window.__LINOMP_INTERNAL_VERSION || '2701.01150';
                 }
                 aboutOverlay.classList.add('active');
                 document.body.classList.add('modal-open');
@@ -27226,22 +28234,60 @@ newNewBtn.addEventListener('click', function() {
                 }
 
                 // 切换弹出面板
+                let themePopoverPopTimer = null;
+                function playThemePopoverPop() {
+                    if (themePopoverPopTimer) {
+                        clearTimeout(themePopoverPopTimer);
+                        themePopoverPopTimer = null;
+                    }
+                    themePopover.classList.remove('theme-popover-pop');
+                    void themePopover.offsetWidth;
+                    themePopover.classList.add('theme-popover-pop');
+                    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                    themePopoverPopTimer = setTimeout(function () {
+                        themePopoverPopTimer = null;
+                        themePopover.classList.remove('theme-popover-pop');
+                    }, reduceMotion ? 0 : 420);
+                }
+                function closeThemePopover() {
+                    if (themePopoverPopTimer) {
+                        clearTimeout(themePopoverPopTimer);
+                        themePopoverPopTimer = null;
+                    }
+                    themePopover.classList.remove('theme-popover-pop', 'active');
+                }
+                window.closeThemePopover = closeThemePopover;
                 themeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    themePopover.classList.toggle('active');
+                    if (typeof window.closeNoticePanel === 'function') {
+                        window.closeNoticePanel();
+                    } else {
+                        var noticePopoverEl = document.getElementById('noticePopover');
+                        if (noticePopoverEl) {
+                            noticePopoverEl.classList.remove('active', 'notice-popover-pop');
+                            noticePopoverEl.setAttribute('aria-hidden', 'true');
+                            noticePopoverEl.style.height = '';
+                        }
+                    }
+                    if (!themePopover.classList.contains('active')) {
+                        themePopover.classList.add('active');
+                        playThemePopoverPop();
+                    } else {
+                        closeThemePopover();
+                    }
                 });
 
                 // 点击外部关闭
                 document.addEventListener('click', (e) => {
                     if (!themePopover.contains(e.target) && !themeBtn.contains(e.target)) {
-                        themePopover.classList.remove('active');
+                        closeThemePopover();
                     }
                 });
 
                 // 移动端：点击色块后自动收起
                 themeColorGrid.addEventListener('click', () => {
                     if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-                        setTimeout(() => themePopover.classList.remove('active'), 200);
+                        setTimeout(() => closeThemePopover(), 200);
                     }
                 });
             }
@@ -49855,7 +50901,7 @@ function setImmersive(on) {
 <script>
 (function() {
     // 1. 找到"更新日志"按钮
-    window.__LINOMP_INTERNAL_VERSION = '2701.01140';
+    window.__LINOMP_INTERNAL_VERSION = '2701.01150';
     const btn = document.getElementById('openChangelogBtn');
     if (!btn) return;   // 按钮不存在则退出，避免报错
 
@@ -51017,6 +52063,1098 @@ function setImmersive(on) {
 
 <div id="privacyShade" aria-hidden="true"></div>
 
+
+<script>
+/* ============================================================
+   公告与维护通知
+   - 远端清单：https://lin090105.github.io/linomp/notices.json
+   - 只读取 JSON，纯文本渲染，不执行远端脚本/HTML
+   - 主界面横幅 + 公告面板（列表/详情）+ 播放器内维护轻提示
+   ============================================================ */
+(function () {
+    'use strict';
+
+    var NOTICES_URL = 'https://lin090105.github.io/linomp/notices.json';
+    var CHANNEL = 'beta';
+    var KEY_READ = 'linomp_notice_read_v1';
+    var KEY_DELETED = 'linomp_notice_deleted_v1';
+    var KEY_CACHE = 'linomp_notice_cache_v1';
+    var KEY_BANNER_DISMISSED = 'linomp_notice_banner_dismissed_v1';
+    var KEY_SESSION_SHOWN = 'linomp_notice_session_v1';
+    var RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+    var REFRESH_AFTER_MS = 10 * 60 * 1000;
+    var ONLINE_REFRESH_MIN_MS = 30 * 1000;
+    var FETCH_TIMEOUT = 5000;
+    var MAX_MANIFEST_CHARS = 100000;
+    var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var ALLOWED_LINK_HOSTS = {
+        'lin090105.github.io': true,
+        'linompbeta.netlify.app': true,
+        'github.com': true
+    };
+
+    function getLocalStorage() {
+        try { return window.localStorage; } catch (e) { return null; }
+    }
+    function showNoticeToast(message, type) {
+        if (typeof window.showToast !== 'function') return;
+        try { window.showToast(message, type || 'info'); } catch (e) {}
+    }
+    function getSessionStorage() {
+        try { return window.sessionStorage; } catch (e) { return null; }
+    }
+
+    var lang = 'zh-CN';
+    try {
+        var langStorage = getLocalStorage();
+        if (langStorage && langStorage.getItem('linomp_lang') === 'en') lang = 'en';
+    } catch (e) {}
+
+    var T = lang === 'en' ? {
+        bellTitle: 'Notifications & Maintenance',
+        panelTitle: 'Notifications & Maintenance',
+        panelTitleCount: 'Notifications & Maintenance ({count})',
+        refresh: 'Refresh notices',
+        back: 'Back to list',
+        empty: 'No notices',
+        loadFailedEmpty: 'Unable to load notices. Please try again later.',
+        refreshFailed: 'Failed to load notices',
+        updatedAt: 'Updated {date}',
+        badgeAnnouncement: 'Notice',
+        badgeMaintenance: 'Maintenance',
+        badgeEnded: 'Ended',
+        viewDetails: 'View details',
+        detailLink: 'Learn more',
+        noContent: 'No details provided.',
+        close: 'Close',
+        delete: 'Delete',
+        deleteNotice: 'Delete notification',
+        deletedToast: 'Notification deleted',
+        deletedToastTemp: 'Notification deleted (this session only)',
+        refreshedToast: 'Notices updated',
+        upToDateToast: 'Notices are up to date',
+        refreshFailedToast: 'Failed to load notices',
+        newNoticeToast: 'New notice available',
+        markedReadToast: 'Marked as read',
+        maintToastPrefix: 'Maintenance: '
+    } : {
+        bellTitle: '公告与维护',
+        panelTitle: '公告与维护',
+        panelTitleCount: '公告与维护（{count}）',
+        refresh: '刷新公告',
+        back: '返回列表',
+        empty: '暂无公告',
+        loadFailedEmpty: '暂时无法获取公告，请稍后重试',
+        refreshFailed: '获取公告失败',
+        updatedAt: '更新于 {date}',
+        badgeAnnouncement: '公告',
+        badgeMaintenance: '维护通知',
+        badgeEnded: '已结束',
+        viewDetails: '查看详情',
+        detailLink: '查看详情',
+        noContent: '暂无详细内容',
+        close: '关闭',
+        delete: '删除',
+        deleteNotice: '删除通知',
+        deletedToast: '已删除通知',
+        deletedToastTemp: '已删除通知（仅本次有效）',
+        refreshedToast: '公告已更新',
+        upToDateToast: '已是最新公告',
+        refreshFailedToast: '获取公告失败',
+        newNoticeToast: '有新公告',
+        markedReadToast: '已标记为已读',
+        maintToastPrefix: '维护通知：'
+    };
+
+    var ICON_MAINT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    var ICON_NOTICE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+    var ICON_DELETE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+    function $(id) { return document.getElementById(id); }
+    var noticeBtn = $('noticeBtn');
+    var noticeBellDot = $('noticeBellDot');
+    var noticePopover = $('noticePopover');
+    var noticePanelTitle = $('noticePanelTitle');
+    var noticeRefreshBtn = $('noticeRefreshBtn');
+    var noticeListView = $('noticeListView');
+    var noticeList = $('noticeList');
+    var noticeDetailView = $('noticeDetailView');
+    var noticeBackBtn = $('noticeBackBtn');
+    var noticeBackLabel = $('noticeBackLabel');
+    var noticeDetailDeleteBtn = $('noticeDetailDeleteBtn');
+    var noticeDetailDeleteLabel = $('noticeDetailDeleteLabel');
+    var noticeDetailBadge = $('noticeDetailBadge');
+    var noticeDetailTitle = $('noticeDetailTitle');
+    var noticeDetailMeta = $('noticeDetailMeta');
+    var noticeDetailContent = $('noticeDetailContent');
+    var noticeDetailLink = $('noticeDetailLink');
+    var noticeStatus = $('noticeStatus');
+    var maintenanceBannerWrap = $('maintenanceBannerWrap');
+    var maintenanceBanner = $('maintenanceBanner');
+    var maintenanceBannerIcon = $('maintenanceBannerIcon');
+    var maintenanceBannerMain = $('maintenanceBannerMain');
+    var maintenanceBannerTitle = $('maintenanceBannerTitle');
+    var maintenanceBannerDesc = $('maintenanceBannerDesc');
+    var maintenanceBannerAction = $('maintenanceBannerAction');
+    var maintenanceBannerClose = $('maintenanceBannerClose');
+    if (!noticeBtn || !noticePopover || !noticeList) return;
+
+    var notices = [];
+    var fetchedAt = 0;
+    var checking = false;
+    var hasError = false;
+    var manualError = false;
+    var lastAttempt = Date.now();
+    var pendingNewIds = Object.create(null);
+    var detailId = null;
+    var lastPanelSignature = '';
+    var panelHeightTimer = null;
+    var currentBannerId = null;
+    var bannerLeaving = false;
+    var bannerTimer = null;
+    var popoverPopTimer = null;
+    var noticePrevFocus = null;
+    var savedListScroll = 0;
+    var retryTimer = null;
+    var retryDelay = 0;
+
+    function readStorageArray(storage, key) {
+        if (!storage) return [];
+        try {
+            var raw = storage.getItem(key);
+            if (!raw) return [];
+            var arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+    function writeStorageArray(storage, key, arr) {
+        if (!storage) return false;
+        try {
+            storage.setItem(key, JSON.stringify(arr));
+            return true;
+        } catch (e) { return false; }
+    }
+    function loadMap(storage, key) {
+        var map = Object.create(null);
+        readStorageArray(storage, key).forEach(function (id) {
+            if (typeof id === 'string' && id) map[id] = 1;
+        });
+        return map;
+    }
+    function saveMap(storage, key, map) {
+        return writeStorageArray(storage, key, Object.keys(map));
+    }
+
+    var readMap = Object.create(null);
+    var deletedMap = Object.create(null);
+    var bannerDismissed = Object.create(null);
+    var shownMap = Object.create(null);
+    try { readMap = loadMap(getLocalStorage(), KEY_READ); } catch (e) {}
+    try { deletedMap = loadMap(getLocalStorage(), KEY_DELETED); } catch (e) {}
+    try { bannerDismissed = loadMap(getLocalStorage(), KEY_BANNER_DISMISSED); } catch (e) {}
+    try { shownMap = loadMap(getSessionStorage(), KEY_SESSION_SHOWN); } catch (e) {}
+
+    function markSessionShown(key) {
+        if (shownMap[key]) return;
+        shownMap[key] = 1;
+        saveMap(getSessionStorage(), KEY_SESSION_SHOWN, shownMap);
+    }
+    function markRead(id) {
+        if (!id || readMap[id]) return;
+        readMap[id] = 1;
+        saveMap(getLocalStorage(), KEY_READ, readMap);
+        updateBellDot();
+        renderBanner();
+    }
+
+    function parseDate(value) {
+        if (typeof value !== 'string' || !value.trim()) return null;
+        var t = Date.parse(value);
+        return isFinite(t) ? t : null;
+    }
+    function cleanStr(v, max) {
+        if (typeof v !== 'string') return '';
+        v = v.replace(/\r\n?/g, '\n').trim();
+        if (v.length > max) v = v.slice(0, max);
+        return v;
+    }
+    function normText(value, max) {
+        if (typeof value === 'string') return { zh: cleanStr(value, max), en: '' };
+        if (value && typeof value === 'object') {
+            var zh = value.zh != null ? value.zh : value['zh-CN'];
+            return { zh: cleanStr(zh, max), en: cleanStr(value.en, max) };
+        }
+        return { zh: '', en: '' };
+    }
+    function loc(field) {
+        if (!field) return '';
+        return lang === 'en' ? (field.en || field.zh || '') : (field.zh || field.en || '');
+    }
+    function normLink(raw) {
+        if (!raw || typeof raw !== 'object' || typeof raw.url !== 'string') return null;
+        try {
+            var u = new URL(raw.url.trim());
+            if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+            if (!ALLOWED_LINK_HOSTS[u.hostname.toLowerCase()]) return null;
+            return { url: u.href, text: normText(raw.text, 60) };
+        } catch (e) { return null; }
+    }
+
+    function parseManifest(data) {
+        if (!data || data.schema !== 1 || !Array.isArray(data.notices)) throw new Error('Invalid manifest');
+        var now = Date.now();
+        var seen = Object.create(null);
+        var out = [];
+        for (var i = 0; i < data.notices.length; i++) {
+            var raw = data.notices[i];
+            if (!raw || typeof raw !== 'object') continue;
+            var id = typeof raw.id === 'string' ? raw.id.trim() : '';
+            if (!id || id.length > 120 || seen[id]) continue;
+            if (raw.type !== 'announcement' && raw.type !== 'maintenance') continue;
+            if (!Array.isArray(raw.channels) || (raw.channels.indexOf('all') === -1 && raw.channels.indexOf(CHANNEL) === -1)) continue;
+            var start = parseDate(raw.startsAt);
+            var end = parseDate(raw.endsAt);
+            if (raw.startsAt != null && start === null) continue;
+            if (raw.endsAt != null && end === null) continue;
+            if (raw.type === 'maintenance') {
+                if (start === null || end === null || end <= start) continue;
+            } else if (start !== null && end !== null && end <= start) {
+                continue;
+            }
+            if (end !== null && end <= now && now - end > RETENTION_MS) continue;
+            var title = normText(raw.title, 120);
+            if (!title.zh && !title.en) continue;
+            var content = normText(raw.content, 4000);
+            seen[id] = 1;
+            out.push({
+                id: id,
+                type: raw.type,
+                start: start,
+                end: end,
+                title: title,
+                content: content,
+                link: normLink(raw.link),
+                banner: raw.type === 'maintenance' ? true : raw.banner === true
+            });
+        }
+        return out;
+    }
+
+    function loadCache() {
+        var ls = getLocalStorage();
+        if (!ls) return false;
+        try {
+            var raw = ls.getItem(KEY_CACHE);
+            if (!raw) return false;
+            var obj = JSON.parse(raw);
+            if (!obj || typeof obj.fetchedAt !== 'number') return false;
+            var parsed = parseManifest(obj.manifest);
+            notices = parsed;
+            fetchedAt = obj.fetchedAt;
+            return true;
+        } catch (e) { return false; }
+    }
+    function saveCache(manifest) {
+        var ls = getLocalStorage();
+        if (!ls) return;
+        try {
+            ls.setItem(KEY_CACHE, JSON.stringify({ fetchedAt: Date.now(), manifest: manifest }));
+        } catch (e) {}
+    }
+
+    function isActive(n) {
+        var now = Date.now();
+        return (n.start === null || now >= n.start) && (n.end === null || now < n.end);
+    }
+    function isVisible(n) {
+        var now = Date.now();
+        if (n.start !== null && now < n.start) return false;
+        if (n.end !== null && now >= n.end && now - n.end > RETENTION_MS) return false;
+        return true;
+    }
+    function sortTime(n) { return n.start !== null ? n.start : (n.end !== null ? n.end : 0); }
+    function sortNotices(a, b) {
+        function rank(n) { return (n.type === 'maintenance' && isActive(n)) ? 0 : (isActive(n) ? 1 : 2); }
+        var ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        var ta = sortTime(a), tb = sortTime(b);
+        if (ta !== tb) return tb - ta;
+        return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    }
+    function getVisibleNotices() {
+        return notices.filter(function (n) { return !deletedMap[n.id] && isVisible(n); }).sort(sortNotices);
+    }
+    function getActiveNotices() {
+        return notices.filter(function (n) { return !deletedMap[n.id] && isActive(n); }).sort(sortNotices);
+    }
+    function findNotice(id) {
+        for (var i = 0; i < notices.length; i++) {
+            if (notices[i].id === id) return notices[i];
+        }
+        return null;
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function formatDate(ts) {
+        if (ts === null || ts === undefined || !isFinite(ts)) return '';
+        var d = new Date(ts);
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+    function formatDateTime(ts) {
+        if (ts === null || ts === undefined || !isFinite(ts)) return '';
+        var d = new Date(ts);
+        return formatDate(ts) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function formatNoticeMeta(item) {
+        if (item.start !== null && item.end !== null) return formatDateTime(item.start) + ' – ' + formatDateTime(item.end);
+        if (item.start !== null) return formatDateTime(item.start);
+        if (item.end !== null) return formatDateTime(item.end);
+        return '';
+    }
+    function setBadge(el, item, ended) {
+        el.className = 'notice-badge';
+        if (ended) {
+            el.classList.add('ended');
+            el.textContent = T.badgeEnded;
+        } else if (item.type === 'maintenance') {
+            el.classList.add('maintenance');
+            el.textContent = T.badgeMaintenance;
+        } else {
+            el.textContent = T.badgeAnnouncement;
+        }
+    }
+
+    function updatePanelTitle() {
+        var title = T.panelTitleCount.replace('{count}', String(getVisibleNotices().length));
+        noticePanelTitle.textContent = title;
+        noticePopover.setAttribute('aria-label', title);
+    }
+
+    function applyStaticLabels() {
+        noticeBtn.title = T.bellTitle;
+        noticeBtn.setAttribute('aria-label', T.bellTitle);
+        updatePanelTitle();
+        noticeRefreshBtn.title = T.refresh;
+        noticeRefreshBtn.setAttribute('aria-label', T.refresh);
+        noticeBackLabel.textContent = T.back;
+        if (noticeDetailDeleteBtn) {
+            noticeDetailDeleteBtn.title = T.deleteNotice;
+            noticeDetailDeleteBtn.setAttribute('aria-label', T.deleteNotice);
+        }
+        if (noticeDetailDeleteLabel) noticeDetailDeleteLabel.textContent = T.delete;
+        maintenanceBannerAction.textContent = T.viewDetails;
+        maintenanceBannerClose.title = T.close;
+        maintenanceBannerClose.setAttribute('aria-label', T.close);
+    }
+
+    function updateBellDot() {
+        if (!noticeBellDot) return;
+        var active = getActiveNotices();
+        var unread = 0;
+        var hasMaint = false;
+        for (var i = 0; i < active.length; i++) {
+            if (active[i].type === 'maintenance') {
+                hasMaint = true;
+            } else if (!readMap[active[i].id]) {
+                unread++;
+            }
+        }
+        noticeBellDot.classList.toggle('show', unread > 0 || hasMaint);
+        noticeBellDot.classList.toggle('maintenance', unread === 0 && hasMaint);
+    }
+
+    function renderBanner() {
+        if (!maintenanceBannerWrap) return;
+        if (bannerLeaving) return;
+        var list = notices.filter(function (n) {
+            if (deletedMap[n.id] || !isActive(n) || !n.banner) return false;
+            if (n.type === 'announcement' && (bannerDismissed[n.id] || readMap[n.id])) return false;
+            return true;
+        }).sort(sortNotices);
+        var item = list[0] || null;
+        if (!item) {
+            if (!maintenanceBannerWrap.hidden && currentBannerId !== null) {
+                hideBannerAnimated();
+            } else if (maintenanceBannerWrap.hidden) {
+                currentBannerId = null;
+            }
+            return;
+        }
+        if (!maintenanceBannerWrap.hidden && currentBannerId === item.id) {
+            applyBannerContent(item);
+            return;
+        }
+        if (!maintenanceBannerWrap.hidden && currentBannerId !== null && currentBannerId !== item.id) {
+            hideBannerAnimated();
+            return;
+        }
+        showBannerAnimated(item);
+    }
+    function applyBannerContent(item) {
+        var isMaint = item.type === 'maintenance';
+        maintenanceBanner.className = 'maintenance-banner ' + (isMaint ? 'is-maintenance' : 'is-announcement');
+        maintenanceBannerIcon.innerHTML = isMaint ? ICON_MAINT : ICON_NOTICE;
+        maintenanceBannerTitle.textContent = loc(item.title);
+        maintenanceBannerDesc.textContent = loc(item.content) || T.viewDetails;
+        maintenanceBannerClose.hidden = isMaint;
+    }
+    function showBannerAnimated(item) {
+        if (bannerTimer) {
+            clearTimeout(bannerTimer);
+            bannerTimer = null;
+        }
+        currentBannerId = item.id;
+        applyBannerContent(item);
+        maintenanceBannerWrap.classList.remove('banner-collapsed', 'banner-entering');
+        maintenanceBannerWrap.style.transition = 'none';
+        maintenanceBannerWrap.classList.add('banner-collapsed', 'banner-animating');
+        maintenanceBannerWrap.hidden = false;
+        maintenanceBannerWrap.style.height = '0px';
+        void maintenanceBannerWrap.offsetHeight;
+        maintenanceBannerWrap.style.transition = '';
+        maintenanceBannerWrap.classList.remove('banner-collapsed');
+        var targetH = maintenanceBanner.offsetHeight;
+        maintenanceBannerWrap.style.height = targetH + 'px';
+        maintenanceBannerWrap.classList.add('banner-entering');
+        bannerTimer = setTimeout(function () {
+            bannerTimer = null;
+            maintenanceBannerWrap.style.height = '';
+            maintenanceBannerWrap.classList.remove('banner-animating', 'banner-entering');
+        }, REDUCE_MOTION ? 0 : 420);
+    }
+    function hideBannerAnimated() {
+        if (bannerTimer) {
+            clearTimeout(bannerTimer);
+            bannerTimer = null;
+        }
+        bannerLeaving = true;
+        var h = maintenanceBannerWrap.offsetHeight;
+        maintenanceBannerWrap.classList.remove('banner-entering');
+        maintenanceBannerWrap.style.transition = 'none';
+        maintenanceBannerWrap.classList.remove('banner-collapsed');
+        maintenanceBannerWrap.classList.add('banner-animating');
+        maintenanceBannerWrap.style.height = h + 'px';
+        void maintenanceBannerWrap.offsetHeight;
+        maintenanceBannerWrap.style.transition = '';
+        maintenanceBannerWrap.classList.add('banner-collapsed');
+        maintenanceBannerWrap.style.height = '0px';
+        currentBannerId = null;
+        bannerTimer = setTimeout(function () {
+            bannerTimer = null;
+            bannerLeaving = false;
+            maintenanceBannerWrap.hidden = true;
+            maintenanceBannerWrap.classList.remove('banner-collapsed', 'banner-animating');
+            maintenanceBannerWrap.style.height = '';
+            renderBanner();
+        }, REDUCE_MOTION ? 0 : 310);
+    }
+
+    function updateRefreshState() {
+        if (!noticeRefreshBtn) return;
+        noticeRefreshBtn.disabled = checking;
+        noticeRefreshBtn.classList.toggle('loading', checking);
+        noticeRefreshBtn.setAttribute('aria-busy', checking ? 'true' : 'false');
+    }
+    function updateStatus() {
+        if (!noticeStatus) return;
+        if (manualError) {
+            noticeStatus.textContent = T.refreshFailed;
+            noticeStatus.className = 'notice-status error';
+        } else if (fetchedAt) {
+            noticeStatus.textContent = T.updatedAt.replace('{date}', formatDate(fetchedAt));
+            noticeStatus.className = 'notice-status';
+        } else {
+            noticeStatus.textContent = '';
+            noticeStatus.className = 'notice-status';
+        }
+    }
+
+    function applyDetailLink(item) {
+        if (item.link) {
+            noticeDetailLink.href = item.link.url;
+            noticeDetailLink.textContent = loc(item.link.text) || T.detailLink;
+            noticeDetailLink.hidden = false;
+        } else {
+            noticeDetailLink.hidden = true;
+            noticeDetailLink.removeAttribute('href');
+        }
+    }
+    function populateDetail(item) {
+        var active = isActive(item);
+        setBadge(noticeDetailBadge, item, !active);
+        noticeDetailTitle.textContent = loc(item.title);
+        var meta = formatNoticeMeta(item);
+        noticeDetailMeta.textContent = meta;
+        noticeDetailMeta.hidden = !meta;
+        noticeDetailContent.className = 'notice-detail-content';
+        renderNoticeBody(noticeDetailContent, loc(item.content));
+        applyDetailLink(item);
+    }
+    function renderList() {
+        var prevScroll = noticeList.scrollTop;
+        noticeList.textContent = '';
+        var items = getVisibleNotices();
+        updatePanelTitle();
+        if (!items.length) {
+            var empty = document.createElement('div');
+            empty.className = 'notice-empty';
+            empty.textContent = (hasError && !fetchedAt) ? T.loadFailedEmpty : T.empty;
+            noticeList.appendChild(empty);
+            noticeList.scrollTop = 0;
+            return;
+        }
+        items.forEach(function (item) {
+            var active = isActive(item);
+            var row = document.createElement('div');
+            row.className = 'notice-item' + (active ? '' : ' ended') + (item.type === 'maintenance' ? ' maintenance' : '');
+            var main = document.createElement('button');
+            main.type = 'button';
+            main.className = 'notice-item-main';
+            var top = document.createElement('span');
+            top.className = 'notice-item-top';
+            var badge = document.createElement('span');
+            setBadge(badge, item, !active);
+            top.appendChild(badge);
+            var title = document.createElement('span');
+            title.className = 'notice-item-title';
+            title.textContent = loc(item.title);
+            top.appendChild(title);
+            if (active && !readMap[item.id]) {
+                var dot = document.createElement('span');
+                dot.className = 'notice-unread-dot';
+                top.appendChild(dot);
+            }
+            main.appendChild(top);
+            var contentText = loc(item.content);
+            if (contentText) {
+                var preview = document.createElement('span');
+                preview.className = 'notice-item-preview';
+                preview.textContent = contentText;
+                main.appendChild(preview);
+            }
+            var meta = formatNoticeMeta(item);
+            if (meta) {
+                var timeEl = document.createElement('span');
+                timeEl.className = 'notice-item-time';
+                timeEl.textContent = meta;
+                main.appendChild(timeEl);
+            }
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'notice-item-delete';
+            del.title = T.deleteNotice;
+            del.setAttribute('aria-label', T.deleteNotice);
+            del.innerHTML = ICON_DELETE;
+            del.addEventListener('click', function (e) {
+                e.stopPropagation();
+                deleteNotice(item.id);
+            });
+            row.appendChild(main);
+            row.appendChild(del);
+            row.addEventListener('click', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.notice-item-delete')) return;
+                showDetail(item.id);
+            });
+            noticeList.appendChild(row);
+        });
+        noticeList.scrollTop = prevScroll;
+    }
+    function getPanelSignature() {
+        var list = getVisibleNotices();
+        var parts = [detailId || ''];
+        for (var i = 0; i < list.length; i++) {
+            parts.push(list[i].id, isActive(list[i]) ? '1' : '0', readMap[list[i].id] ? '1' : '0');
+        }
+        return parts.join('|');
+    }
+    function setPanelView(updater) {
+        if (!noticePopover.classList.contains('active')) {
+            updater();
+            return;
+        }
+        if (panelHeightTimer) {
+            clearTimeout(panelHeightTimer);
+            panelHeightTimer = null;
+        }
+        var el = noticePopover;
+        var from = el.offsetHeight;
+        el.style.setProperty('transition', 'none', 'important');
+        el.style.height = from + 'px';
+        updater();
+        el.style.height = 'auto';
+        var to = el.offsetHeight;
+        if (Math.abs(to - from) < 0.5) {
+            el.style.removeProperty('transition');
+            el.style.height = '';
+            return;
+        }
+        el.style.height = from + 'px';
+        void el.offsetHeight;
+        el.style.removeProperty('transition');
+        el.style.height = to + 'px';
+        panelHeightTimer = setTimeout(function () {
+            panelHeightTimer = null;
+            noticePopover.style.height = '';
+        }, REDUCE_MOTION ? 0 : 320);
+    }
+    function showListView() {
+        var targetScroll = noticeListView.hidden ? savedListScroll : noticeList.scrollTop;
+        setPanelView(function () {
+            detailId = null;
+            noticeDetailView.hidden = true;
+            noticeListView.hidden = false;
+            renderList();
+            updateStatus();
+            lastPanelSignature = getPanelSignature();
+        });
+        noticeList.scrollTop = targetScroll;
+        if (noticePopover.classList.contains('active')) {
+            var ae = document.activeElement;
+            if (!ae || ae === noticePopover || !noticePopover.contains(ae) || ae.getClientRects().length === 0) {
+                try { noticePopover.focus({ preventScroll: true }); }
+                catch (e) { try { noticePopover.focus(); } catch (e2) {} }
+            }
+        }
+    }
+    function showDetail(id) {
+        var item = findNotice(id);
+        if (!item || deletedMap[id]) { showListView(); return; }
+        var wasUnread = isActive(item) && !readMap[id];
+        setPanelView(function () {
+            detailId = id;
+            markRead(id);
+            if (!noticeListView.hidden) savedListScroll = noticeList.scrollTop;
+            noticeListView.hidden = true;
+            noticeDetailView.hidden = false;
+            populateDetail(item);
+            noticeDetailView.scrollTop = 0;
+            lastPanelSignature = getPanelSignature();
+        });
+        if (wasUnread) showNoticeToast(T.markedReadToast, 'info');
+        setTimeout(function () {
+            if (!noticePopover.classList.contains('active') || detailId !== id || !noticeBackBtn) return;
+            try { noticeBackBtn.focus({ preventScroll: true }); }
+            catch (e) { try { noticeBackBtn.focus(); } catch (e2) {} }
+        }, 30);
+    }
+    function renderPopoverIfOpen() {
+        if (!noticePopover.classList.contains('active')) return;
+        setPanelView(function () {
+            if (detailId) {
+                var item = findNotice(detailId);
+                if (item && !deletedMap[detailId]) {
+                    noticeListView.hidden = true;
+                    noticeDetailView.hidden = false;
+                    populateDetail(item);
+                } else {
+                    detailId = null;
+                    noticeDetailView.hidden = true;
+                    noticeListView.hidden = false;
+                    renderList();
+                }
+            } else {
+                noticeListView.hidden = false;
+                noticeDetailView.hidden = true;
+                renderList();
+            }
+            updateStatus();
+            lastPanelSignature = getPanelSignature();
+        });
+    }
+    function deleteNotice(id) {
+        if (!id || deletedMap[id]) return;
+        deletedMap[id] = 1;
+        var persisted = saveMap(getLocalStorage(), KEY_DELETED, deletedMap);
+        if (detailId === id) detailId = null;
+        updateBellDot();
+        renderBanner();
+        showListView();
+        showNoticeToast(persisted ? T.deletedToast : T.deletedToastTemp, 'info');
+    }
+    function renderAll() {
+        applyStaticLabels();
+        renderBanner();
+        updateBellDot();
+        updateRefreshState();
+        renderPopoverIfOpen();
+    }
+
+    function fetchNotices(force) {
+        if (checking) return;
+        if (retryTimer) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+        }
+        checking = true;
+        lastAttempt = Date.now();
+        manualError = false;
+        updateRefreshState();
+        if (noticePopover.classList.contains('active')) updateStatus();
+        var ctrl = ('AbortController' in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, FETCH_TIMEOUT);
+        var url = NOTICES_URL + '?t=' + Date.now();
+        fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        }).then(function (text) {
+            if (text.length > MAX_MANIFEST_CHARS) throw new Error('Manifest too large');
+            var data = JSON.parse(text);
+            var parsed = parseManifest(data);
+            var prevSnapshot = JSON.stringify(notices);
+            var nextSnapshot = JSON.stringify(parsed);
+            var prevIds = Object.create(null);
+            for (var pi = 0; pi < notices.length; pi++) prevIds[notices[pi].id] = 1;
+            var hasNewNotice = false;
+            var nowTs = Date.now();
+            for (var ni = 0; ni < parsed.length; ni++) {
+                var candidate = parsed[ni];
+                if (prevIds[candidate.id] || deletedMap[candidate.id]) continue;
+                if (candidate.type !== 'announcement') continue;
+                if (isActive(candidate)) {
+                    hasNewNotice = true;
+                } else if (candidate.start !== null && candidate.start > nowTs) {
+                    pendingNewIds[candidate.id] = 1;
+                }
+            }
+            notices = parsed;
+            fetchedAt = Date.now();
+            hasError = false;
+            manualError = false;
+            retryDelay = 0;
+            saveCache(data);
+            clearTimeout(timer);
+            checking = false;
+            renderAll();
+            maybeShowMaintenancePlayerToast();
+            if (force) {
+                var unchanged = prevSnapshot === nextSnapshot;
+                if (hasNewNotice) showNoticeToast(T.newNoticeToast, 'info');
+                else showNoticeToast(unchanged ? T.upToDateToast : T.refreshedToast, unchanged ? 'info' : 'success');
+            } else if (hasNewNotice) {
+                showNoticeToast(T.newNoticeToast, 'info');
+            }
+        }).catch(function () {
+            clearTimeout(timer);
+            checking = false;
+            hasError = true;
+            if (force) {
+                manualError = true;
+                showNoticeToast(T.refreshFailedToast, 'error');
+            }
+            updateRefreshState();
+            renderPopoverIfOpen();
+            scheduleRetry();
+        });
+    }
+    function scheduleRetry() {
+        if (retryTimer) return;
+        var delay = retryDelay ? Math.min(retryDelay * 2, 5 * 60 * 1000) : 30000;
+        retryDelay = delay;
+        retryTimer = setTimeout(function () {
+            retryTimer = null;
+            fetchNotices(false);
+        }, delay);
+    }
+
+    function setNoticePopover(open, restoreFocus) {
+        if (open) {
+            if (!noticePopover.classList.contains('active')) {
+                noticePrevFocus = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : null;
+                detailId = null;
+                manualError = false;
+                savedListScroll = 0;
+                showListView();
+                noticeList.scrollTop = 0;
+                noticePopover.classList.add('active');
+                noticePopover.setAttribute('aria-hidden', 'false');
+                playNoticePopoverPop();
+                updateRefreshState();
+                setTimeout(function () {
+                    if (!noticePopover.classList.contains('active')) return;
+                    var ae = document.activeElement;
+                    if (ae && ae !== noticePopover && noticePopover.contains(ae) && ae.getClientRects().length) return;
+                    try { noticePopover.focus({ preventScroll: true }); }
+                    catch (e) { try { noticePopover.focus(); } catch (e2) {} }
+                }, 30);
+            }
+        } else {
+            var shouldRestore = restoreFocus !== false;
+            if (panelHeightTimer) {
+                clearTimeout(panelHeightTimer);
+                panelHeightTimer = null;
+            }
+            if (popoverPopTimer) {
+                clearTimeout(popoverPopTimer);
+                popoverPopTimer = null;
+            }
+            noticePopover.classList.remove('notice-popover-pop');
+            noticePopover.classList.remove('active');
+            noticePopover.setAttribute('aria-hidden', 'true');
+            noticePopover.style.height = '';
+            var prevFocus = noticePrevFocus;
+            noticePrevFocus = null;
+            if (shouldRestore && prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
+                try { prevFocus.focus({ preventScroll: true }); }
+                catch (e) { try { prevFocus.focus(); } catch (e2) {} }
+            }
+        }
+    }
+    window.closeNoticePanel = function () {
+        setNoticePopover(false, false);
+    };
+    function playNoticePopoverPop() {
+        if (popoverPopTimer) {
+            clearTimeout(popoverPopTimer);
+            popoverPopTimer = null;
+        }
+        noticePopover.classList.remove('notice-popover-pop');
+        void noticePopover.offsetWidth;
+        noticePopover.classList.add('notice-popover-pop');
+        popoverPopTimer = setTimeout(function () {
+            popoverPopTimer = null;
+            noticePopover.classList.remove('notice-popover-pop');
+        }, REDUCE_MOTION ? 0 : 420);
+    }
+    function openPanelDetail(id) {
+        if (typeof window.closeThemePopover === 'function') window.closeThemePopover();
+        else {
+            var tp = document.getElementById('themePopover');
+            if (tp) tp.classList.remove('active');
+        }
+        setNoticePopover(true);
+        showDetail(id);
+        updateRefreshState();
+    }
+
+    function appendNoticeInline(parent, text) {
+        var parts = String(text == null ? '' : text).split(/(\*\*[^*\n]+\*\*)/g);
+        for (var i = 0; i < parts.length; i++) {
+            var part = parts[i];
+            if (!part) continue;
+            if (/^\*\*[^*\n]+\*\*$/.test(part)) {
+                var strong = document.createElement('strong');
+                strong.textContent = part.slice(2, -2);
+                parent.appendChild(strong);
+            } else {
+                parent.appendChild(document.createTextNode(part));
+            }
+        }
+    }
+    function renderNoticeBody(el, text) {
+        if (!el) return;
+        var raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n').trim();
+        el.textContent = '';
+        el.classList.add('notice-rich-body');
+        if (!raw) {
+            el.classList.remove('notice-rich-body');
+            el.textContent = T.noContent;
+            return;
+        }
+        var blocks = raw.split(/\n[ \t]*\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        blocks.forEach(function (block, index) {
+            var lines = block.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+            var isFirst = index === 0 && blocks.length > 1;
+            var headingMatch = block.match(/^#{1,3}\s+(.+)$/);
+            if (headingMatch && lines.length === 1) {
+                var h = document.createElement('div');
+                h.className = 'notice-rich-heading';
+                appendNoticeInline(h, headingMatch[1]);
+                el.appendChild(h);
+                return;
+            }
+            var isUl = lines.length > 0 && lines.every(function (l) { return /^[-*•·]\s+/.test(l); });
+            var isOl = lines.length > 0 && lines.every(function (l) { return /^\d+[.、)]\s*/.test(l); });
+            if (isUl || isOl) {
+                var list = document.createElement(isUl ? 'ul' : 'ol');
+                list.className = 'notice-rich-list';
+                lines.forEach(function (l) {
+                    var li = document.createElement('li');
+                    appendNoticeInline(li, l.replace(isUl ? /^[-*•·]\s+/ : /^\d+[.、)]\s*/, ''));
+                    list.appendChild(li);
+                });
+                el.appendChild(list);
+                return;
+            }
+            var isQuote = lines.every(function (l) { return /^>\s?/.test(l); });
+            if (isQuote) {
+                block = lines.map(function (l) { return l.replace(/^>\s?/, ''); }).join('\n');
+            }
+            var p = document.createElement('p');
+            p.className = 'notice-rich-p';
+            if (isFirst) p.classList.add('notice-rich-lead');
+            appendNoticeInline(p, block);
+            el.appendChild(p);
+        });
+    }
+    function maybeShowMaintenancePlayerToast() {
+        var player = document.getElementById('playerOverlay');
+        if (!player || !player.classList.contains('active')) return;
+        var lockscreen = document.getElementById('lockscreenOverlay');
+        if (lockscreen && lockscreen.classList.contains('active')) return;
+        var list = getActiveNotices().filter(function (n) { return n.type === 'maintenance'; });
+        if (!list.length) return;
+        var shownKey = 'maint:' + list[0].id;
+        if (shownMap[shownKey]) return;
+        if (typeof window.showPlayerTopToast !== 'function') return;
+        markSessionShown(shownKey);
+        window.showPlayerTopToast(T.maintToastPrefix + loc(list[0].title), 3500);
+    }
+    function checkPendingNewNotices() {
+        var hasPending = false;
+        for (var k in pendingNewIds) { hasPending = true; break; }
+        if (!hasPending) return;
+        var now = Date.now();
+        var activated = false;
+        for (var id in pendingNewIds) {
+            var item = findNotice(id);
+            if (!item || item.type !== 'announcement' || deletedMap[id] || readMap[id]) {
+                delete pendingNewIds[id];
+                continue;
+            }
+            if (isActive(item)) {
+                activated = true;
+                delete pendingNewIds[id];
+            } else if (item.end !== null && item.end <= now) {
+                delete pendingNewIds[id];
+            }
+        }
+        if (activated) showNoticeToast(T.newNoticeToast, 'info');
+    }
+    function tick() {
+        renderBanner();
+        updateBellDot();
+        maybeShowMaintenancePlayerToast();
+        checkPendingNewNotices();
+        if (noticePopover.classList.contains('active')) {
+            if (getPanelSignature() !== lastPanelSignature) renderPopoverIfOpen();
+        } else {
+            lastPanelSignature = '';
+        }
+        if (document.visibilityState !== 'hidden' && !checking && Date.now() - lastAttempt >= REFRESH_AFTER_MS) {
+            fetchNotices(false);
+        }
+    }
+
+    /* 事件绑定 */
+    noticeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (typeof window.closeThemePopover === 'function') window.closeThemePopover();
+        else {
+            var tp = document.getElementById('themePopover');
+            if (tp) tp.classList.remove('active');
+        }
+        setNoticePopover(!noticePopover.classList.contains('active'));
+    });
+    document.addEventListener('click', function (e) {
+        if (!noticePopover.classList.contains('active')) return;
+        if (noticePopover.contains(e.target) || noticeBtn.contains(e.target)) return;
+        setNoticePopover(false, false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.keyCode !== 27) return;
+        if (noticePopover.classList.contains('active')) setNoticePopover(false);
+    });
+    noticePopover.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var nodes = noticePopover.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+        var focusables = [];
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].getClientRects().length) focusables.push(nodes[i]);
+        }
+        if (!focusables.length) { e.preventDefault(); return; }
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        var active = document.activeElement;
+        if (e.shiftKey) {
+            if (active === first || active === noticePopover || !noticePopover.contains(active)) {
+                e.preventDefault();
+                last.focus();
+            }
+        } else if (active === last || active === noticePopover || !noticePopover.contains(active)) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
+    noticeRefreshBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (checking) return;
+        fetchNotices(true);
+    });
+    noticeBackBtn.addEventListener('click', function () {
+        showListView();
+    });
+    if (noticeDetailDeleteBtn) {
+        noticeDetailDeleteBtn.addEventListener('click', function () {
+            if (detailId) deleteNotice(detailId);
+        });
+    }
+    maintenanceBannerMain.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (currentBannerId) openPanelDetail(currentBannerId);
+    });
+    maintenanceBannerClose.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!currentBannerId) return;
+        var id = currentBannerId;
+        var item = findNotice(id);
+        if (!item || item.type !== 'announcement') return;
+        bannerDismissed[id] = 1;
+        saveMap(getLocalStorage(), KEY_BANNER_DISMISSED, bannerDismissed);
+        markRead(id);
+        renderBanner();
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') return;
+        tick();
+    });
+    window.addEventListener('online', function () {
+        if (checking) return;
+        if (retryTimer) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+            retryDelay = 0;
+            fetchNotices(false);
+            return;
+        }
+        if (hasError || Date.now() - lastAttempt >= ONLINE_REFRESH_MIN_MS) {
+            retryDelay = 0;
+            fetchNotices(false);
+        }
+    });
+
+    /* 进入播放器/锁屏关闭时及时给出维护轻提示（每会话一次） */
+    if ('MutationObserver' in window) {
+        var layerToastTimer = null;
+        var layerObserver = new MutationObserver(function () {
+            if (layerToastTimer) return;
+            layerToastTimer = setTimeout(function () {
+                layerToastTimer = null;
+                maybeShowMaintenancePlayerToast();
+            }, 600);
+        });
+        var playerLayer = document.getElementById('playerOverlay');
+        var lockLayer = document.getElementById('lockscreenOverlay');
+        if (playerLayer) layerObserver.observe(playerLayer, { attributes: true, attributeFilter: ['class'] });
+        if (lockLayer) layerObserver.observe(lockLayer, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    /* 初始化 */
+    loadCache();
+    applyStaticLabels();
+    renderBanner();
+    updateBellDot();
+    updateRefreshState();
+    setTimeout(function () { fetchNotices(false); }, 1200);
+    setInterval(tick, 15000);
+})();
+</script>
+
 <script>
 /* ============================================================
    界面语言切换（简体中文默认 / English）
@@ -51527,7 +53665,7 @@ function setImmersive(on) {
         /* —— Beta 资格 —— */
         '📋 资格评定页': '📋 Eligibility Check',
         'Beta 版可能存在不稳定情况，为控制切换风险并保证内测质量，以及让爱好此App的用户及时拥有最新体验，以下条件同时满足后，即可切换至 Beta 版本。': 'The Beta channel may be unstable. To control switching risk and keep beta quality high — and to give devoted users early access — all conditions below must be met before switching to Beta.',
-        '当前已是Beta版（2701.01140），无需切换': 'You are already on Beta (2701.01140); no switch needed',
+        '当前已是Beta版（2701.01150），无需切换': 'You are already on Beta (2701.01150); no switch needed',
         '等级达成 Lv.3': 'Reach Lv.3',
         '听歌时长满 30 分钟': 'Listen for 30+ minutes',
         '立即切换': 'Switch Now',
@@ -51994,7 +54132,7 @@ function setImmersive(on) {
         [/将导出当前\s*(\d+)\s*首云端歌曲；留空使用默认名称/g, 'Will export $1 cloud songs; leave blank for the default name'],
         [/注册时间超过\s*(\d+)\s*天/g, 'Registered for over $1 days'],
         [/(\d+)\s*分钟/g, '$1 min'],
-        [/(\d+)\s*首(?!伴奏|歌曲)/g, '$1 songs']
+        [/(\d+)\s*首(?!伴奏|歌曲|歌|历史)/g, '$1 songs']
     ];
 
     /* 含嵌套标签/语序差异的整块 HTML 覆盖（仅无 JS 钩子的展示节点） */
@@ -52466,6 +54604,41 @@ function setImmersive(on) {
         document.addEventListener('DOMContentLoaded', apply);
     } else {
         apply();
+    }
+})();
+</script>
+
+<script>
+/* 桌面端：公告+主题色合并按钮宽度与用户中心按钮保持一致 */
+(function () {
+    var group = document.getElementById('themeNoticeGroup');
+    var userBtn = document.getElementById('userCenterBtn');
+    if (!group || !userBtn) return;
+    var raf = 0;
+    function sync() {
+        raf = 0;
+        if (window.innerWidth <= 768) {
+            group.style.removeProperty('--theme-notice-width');
+            return;
+        }
+        var w = userBtn.getBoundingClientRect().width;
+        if (w > 0) group.style.setProperty('--theme-notice-width', w.toFixed(2) + 'px');
+        else group.style.removeProperty('--theme-notice-width');
+    }
+    function schedule() {
+        if (raf) return;
+        raf = window.requestAnimationFrame ? window.requestAnimationFrame(sync) : setTimeout(sync, 16);
+    }
+    schedule();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    if ('ResizeObserver' in window) {
+        try { new ResizeObserver(schedule).observe(userBtn); } catch (e) {}
+    }
+    if ('MutationObserver' in window) {
+        try {
+            new MutationObserver(schedule).observe(userBtn, { childList: true, subtree: true, characterData: true });
+        } catch (e) {}
     }
 })();
 </script>
