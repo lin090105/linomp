@@ -1431,6 +1431,9 @@
         }/* 滚动穿透修复：仅锁定背景滚动，不使用 position:fixed 以保留滚动位置（就地打开，不跳回顶部） */
         body.modal-open {
             overflow: hidden;
+        }
+        html.modal-open {
+            overflow: hidden !important;
         }body.modal-open .container {
             touch-action: none;
         }/* 播放器滚动锁定：仅锁定背景滚动，不使用 position:fixed 以保留滚动位置 */
@@ -7825,6 +7828,8 @@ html.performance-mode .disc-vinyl-decor {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -8617,6 +8622,7 @@ html.dark-mode .tutorial-search-empty { color: #94a3b8; }
     max-height: 90vh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     box-shadow: var(--shadow-xl);
     transform: scale(0.92);
     transition: var(--transition);
@@ -14226,7 +14232,7 @@ html[lang="en"] .eq-preset-row::before {
         inset 0 1px 0 rgba(255, 255, 255, 0.60),           /* 顶部内高光（新增） */
         0 4px 12px rgba(0, 0, 0, 0.25) !important;         /* 底部外部阴影（新增） */
     border: 1px solid rgba(255, 255, 255, 0.20) !important; /* 半透明白色边框（新增） */
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }/* 悬停时高光更亮，阴影加深（与按钮行为一致） */
 .icon-wrapper:hover {
     box-shadow: 
@@ -14696,6 +14702,7 @@ html[lang="en"] .eq-preset-row::before {
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 20px !important;
     box-shadow: 0 16px 48px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15) !important;
+    overscroll-behavior: contain;
 }.download-header {
     display: flex;
     justify-content: space-between;
@@ -26859,6 +26866,7 @@ newNewBtn.addEventListener('click', function() {
                 }
                 changelogOverlay.classList.add('active');
                 document.body.classList.add('modal-open');
+                document.documentElement.classList.add('modal-open');
             });
 
             if (changelogSearchInput) {
@@ -26910,6 +26918,7 @@ newNewBtn.addEventListener('click', function() {
             function closeChangelog() {
                 changelogOverlay.classList.remove('active');
                 document.body.classList.remove('modal-open');
+                document.documentElement.classList.remove('modal-open');
             }
             closeChangelogBtn.addEventListener('click', closeChangelog);
 
@@ -26920,9 +26929,32 @@ newNewBtn.addEventListener('click', function() {
                 }
             });
 
-            // 阻止更新日志弹窗外部滚动穿透（touchmove）
+            // 阻止更新日志弹窗滚动穿透（touchmove / wheel）
+            function isChangelogAtTop() { return !changelogModalEl || changelogModalEl.scrollTop <= 0; }
+            function isChangelogAtBottom() {
+                return !changelogModalEl || (changelogModalEl.scrollTop + changelogModalEl.clientHeight >= changelogModalEl.scrollHeight - 1);
+            }
+            changelogOverlay.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) changelogOverlay._touchStartY = e.touches[0].clientY;
+            }, { passive: true });
             changelogOverlay.addEventListener('touchmove', (e) => {
-                if (e.target === changelogOverlay) {
+                if (e.target === changelogOverlay || !changelogModalEl || !changelogModalEl.contains(e.target)) {
+                    e.preventDefault();
+                    return;
+                }
+                const touch = e.touches && e.touches[0];
+                if (!touch) return;
+                const dy = touch.clientY - (changelogOverlay._touchStartY || touch.clientY);
+                if ((isChangelogAtTop() && dy > 0) || (isChangelogAtBottom() && dy < 0)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            changelogOverlay.addEventListener('wheel', (e) => {
+                if (e.target === changelogOverlay || !changelogModalEl || !changelogModalEl.contains(e.target)) {
+                    e.preventDefault();
+                    return;
+                }
+                if ((e.deltaY < 0 && isChangelogAtTop()) || (e.deltaY > 0 && isChangelogAtBottom())) {
                     e.preventDefault();
                 }
             }, { passive: false });
@@ -46748,6 +46780,34 @@ if (window.innerWidth <= 768) {
             throw lastErr || new Error('请求失败');
         }
 
+        // 兼容部分 Meting 服务端在 JSON 前输出 PHP 弃用警告 / HTML 错误文本：
+        // 先读取文本，若直接 JSON.parse 失败则跳过前导非 JSON 内容后重试。
+        function parseLooseJsonResponse(text) {
+            var raw = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
+            if (!raw) throw new Error('空响应');
+            try {
+                return JSON.parse(raw);
+            } catch (firstErr) {
+                // 仅当 JSON 前面是 HTML / PHP 告警文本时才尝试截取，避免误解析普通错误页
+                var looksLikeWarningPrefix = /<|Deprecated|Warning|Notice|Fatal error|Parse error|Stack trace/i;
+                var tried = 0;
+                for (var i = 0; i < raw.length && tried < 40; i++) {
+                    var ch = raw.charAt(i);
+                    if (ch !== '[' && ch !== '{') continue;
+                    tried++;
+                    if (!looksLikeWarningPrefix.test(raw.slice(0, i))) continue;
+                    try {
+                        return JSON.parse(raw.slice(i));
+                    } catch (e1) {}
+                }
+                throw firstErr;
+            }
+        }
+        async function readJsonResponse(resp) {
+            var text = await resp.text();
+            return parseLooseJsonResponse(text);
+        }
+
         // ============ 多协议适配器 ============
         // 每个协议实现：
         //   - label       ：显示名
@@ -46774,7 +46834,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params);
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     if (!Array.isArray(data) || data.length === 0) {
                         throw new Error('未找到相关歌曲');
                     }
@@ -46827,7 +46887,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'search');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const songs = (data && data.result && Array.isArray(data.result.songs)) ? data.result.songs : [];
                     if (songs.length === 0) throw new Error('未找到相关歌曲');
                     return songs.map(s => {
@@ -46861,7 +46921,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/url');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const arr = (data && Array.isArray(data.data)) ? data.data : [];
                     const hit = arr.find(d => String(d.id) === String(item._id)) || arr[0];
                     if (hit && hit.url) return hit.url;
@@ -46880,7 +46940,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'lyric');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) return '';
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && data.lrc && data.lrc.lyric) || '';
                 },
             },
@@ -46899,7 +46959,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'search');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const list = (data && data.data && data.data.songs && Array.isArray(data.data.songs.list))
                         ? data.data.songs.list : [];
                     if (list.length === 0) throw new Error('未找到相关歌曲');
@@ -46933,7 +46993,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/url');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const arr = (data && Array.isArray(data.data)) ? data.data : [];
                     const hit = arr.find(d => String(d.mid || d.songmid) === String(item._id)) || arr[0];
                     return (hit && hit.url) || '';
@@ -46944,7 +47004,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'lyric');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) return '';
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.lyric || (data.data && data.data.lyric))) || '';
                 },
             },
@@ -46963,7 +47023,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'search');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const list = (data && Array.isArray(data.Lists)) ? data.Lists
                         : (data && data.data && Array.isArray(data.data.lists)) ? data.data.lists
                         : [];
@@ -46996,7 +47056,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/url');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.url || (data.data && data.data.url))) || '';
                 },
                 async resolveLyric(baseUrl, item) {
@@ -47005,7 +47065,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/lyric');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) return '';
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.lyric || (data.data && data.data.lyric))) || '';
                 },
             },
@@ -47024,7 +47084,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'search');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const list = (data && data.data && Array.isArray(data.data.list)) ? data.data.list : [];
                     if (list.length === 0) throw new Error('未找到相关歌曲');
                     return list.map(s => ({
@@ -47045,7 +47105,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/url');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.url || (data.data && data.data.url))) || '';
                 },
                 async resolveLyric(baseUrl, item) {
@@ -47054,7 +47114,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'lyric');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) return '';
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.lyric || (data.data && data.data.lyric))) || '';
                 },
             },
@@ -47073,7 +47133,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'search');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     const list = (data && Array.isArray(data.songList)) ? data.songList
                         : (data && data.data && Array.isArray(data.data.songList)) ? data.data.songList
                         : [];
@@ -47096,7 +47156,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'song/url');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.url || (data.data && data.data.url))) || '';
                 },
                 async resolveLyric(baseUrl, item) {
@@ -47105,7 +47165,7 @@ if (window.innerWidth <= 768) {
                     const url = joinApiUrl(baseUrl, params, 'lyric');
                     const resp = await fetchWithTimeout(url, { method: 'GET' }, 12000);
                     if (!resp.ok) return '';
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     return (data && (data.lyric || (data.data && data.data.lyric))) || '';
                 },
             },
@@ -47243,7 +47303,7 @@ if (window.innerWidth <= 768) {
                         retryDelay: 800,
                     });
                     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const data = await resp.json();
+                    const data = await readJsonResponse(resp);
                     if (!Array.isArray(data) || data.length === 0) {
                         throw new Error('未找到相关歌曲');
                     }
@@ -50205,10 +50265,12 @@ function setImmersive(on) {
     function openDownload() {
         overlay.classList.add('active');
         document.body.classList.add('modal-open');
+        document.documentElement.classList.add('modal-open');
     }
     function closeDownload() {
         overlay.classList.remove('active');
         document.body.classList.remove('modal-open');
+        document.documentElement.classList.remove('modal-open');
     }
 
     downloadBtn.addEventListener('click', openDownload);
@@ -50221,6 +50283,33 @@ function setImmersive(on) {
             e.stopPropagation();
         });
     }
+    // 阻止软件下载弹窗滚动穿透（touchmove / wheel）
+    function isDownloadAtTop() { return !modal || modal.scrollTop <= 0; }
+    function isDownloadAtBottom() { return !modal || (modal.scrollTop + modal.clientHeight >= modal.scrollHeight - 1); }
+    overlay.addEventListener('touchstart', function(e) {
+        if (e.touches && e.touches[0]) overlay._touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    overlay.addEventListener('touchmove', function(e) {
+        if (e.target === overlay || !modal || !modal.contains(e.target)) {
+            e.preventDefault();
+            return;
+        }
+        var touch = e.touches && e.touches[0];
+        if (!touch) return;
+        var dy = touch.clientY - (overlay._touchStartY || touch.clientY);
+        if ((isDownloadAtTop() && dy > 0) || (isDownloadAtBottom() && dy < 0)) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    overlay.addEventListener('wheel', function(e) {
+        if (e.target === overlay || !modal || !modal.contains(e.target)) {
+            e.preventDefault();
+            return;
+        }
+        if ((e.deltaY < 0 && isDownloadAtTop()) || (e.deltaY > 0 && isDownloadAtBottom())) {
+            e.preventDefault();
+        }
+    }, { passive: false });
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && overlay.classList.contains('active')) {
             closeDownload();
