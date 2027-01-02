@@ -5916,6 +5916,33 @@
         }/* 在线搜索模式下隐藏排序按钮（在线搜索与手动排序互斥） */
         .playlist-items.online-mode ~ .playlist-footer .playlist-sort-toggle {
             display: none !important;
+        }/* 在线搜索模式右下角关闭按钮：默认隐藏，进入在线搜索后显示 */
+        #playlistOnlineSearchCloseBtn {
+            display: none !important;
+        }
+        .playlist-items.online-mode ~ .playlist-footer #playlistOnlineSearchCloseBtn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            min-height: 32px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.82);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset -1px -1px 0 rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .playlist-items.online-mode ~ .playlist-footer #playlistOnlineSearchCloseBtn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.30);
+            color: #fff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), inset -1px -1px 0 rgba(255, 255, 255, 0.08);
         }/* 本地搜索过滤模式下隐藏排序按钮（搜索时禁止开启排序） */
         .playlist-items.search-mode ~ .playlist-footer .playlist-sort-toggle {
             display: none !important;
@@ -6019,7 +6046,7 @@
             color: rgba(255, 255, 255, 0.9);
             letter-spacing: 0.03em;
             font-variant-numeric: tabular-nums;
-            font-family: var(--lyric-font-family, inherit);
+            font-family: inherit;
         }
         .info-status-net,
         .info-status-batt {
@@ -6056,33 +6083,41 @@
             top: 0;
             width: 22.5px;
             height: 13px;
+            box-sizing: border-box;
+            padding: 0 1px;
             display: none;
             align-items: center;
             justify-content: center;
-            font-size: 8px;
+            font-size: 9px;
             font-weight: 700;
             line-height: 1;
-            letter-spacing: -0.35px;
+            letter-spacing: -0.25px;
             color: #fff;
             text-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
             font-variant-numeric: tabular-nums;
             pointer-events: none;
-            transform: translate(0.22px, 0.3px);
+            text-align: center;
+            transform: translateY(0.25px);
         }
         .info-status-batt.show-pct { color: rgba(255, 255, 255, 0.92); }
         .info-status-batt.show-pct .batt-fill { opacity: 0; }
         .info-status-batt.show-pct .batt-pct { display: flex; color: inherit; }
-        /* 显示数字时外框与电极头只保留白色，不受充电/低电量状态色影响 */
-        .info-status-batt.show-pct .batt-frame { stroke: rgba(255, 255, 255, 0.92); }
-        .info-status-batt.show-pct .batt-cap { fill: rgba(255, 255, 255, 0.92); }
+        /* 显示数字时外框与电极头跟随当前电量状态色（与数字颜色一致） */
+        .info-status-batt.show-pct .batt-frame { stroke: currentColor; }
+        .info-status-batt.show-pct .batt-cap { fill: currentColor; }
         .info-status-batt.show-pct.batt-state-charging { color: #30d158; }
         .info-status-batt.show-pct.batt-state-low { color: #ff453a; }
         .info-status-batt.show-pct.batt-state-warn { color: #ffd60a; }
-        .batt-bolt { max-width: 12px; }
+        .batt-bolt {
+            max-width: 12px;
+            transform: translateX(0) scale(1);
+            transform-origin: left center;
+            transition: opacity .28s ease, transform .42s cubic-bezier(.2, 1.35, .35, 1), max-width .36s cubic-bezier(.2, .9, .3, 1), margin .36s ease;
+        }
         .batt-bolt.status-off {
             max-width: 0;
             opacity: 0;
-            transform: translateX(4px);
+            transform: translateX(9px) scale(.5);
             margin: 0 0 0 -3px;
             pointer-events: none;
         }
@@ -6403,7 +6438,7 @@
                 gap: 8px;
                 justify-content: space-between;
                 align-items: center;
-                flex-wrap: nowrap;
+                flex-wrap: wrap;
             }
             .player-btn {
                 width: 38px;
@@ -9468,7 +9503,7 @@ html.dark-mode .history-modal { background: #1e293b; }html.dark-mode .history-he
         transition: color 0.2s !important;
         line-height: 1 !important;
     }
-    #playerAccompPopup::before:hover {
+    #playerAccompPopup:hover::before {
         color: #fff !important;
     }
     /* 点击外部关闭（遮罩）：对齐播放列表，不压暗背景 */
@@ -16306,39 +16341,41 @@ html.dark-mode .internal-version-modal {
     font-size: 1.05rem !important;
     font-weight: 700 !important;
     margin-bottom: 14px !important;
-}/* 桌面端沉浸模式：播放列表内 在线搜索开关/搜索框/按钮 圆角加强 */
+}/* 桌面端：播放列表内在线搜索开关/搜索框/按钮 圆角适配（普通模式与沉浸模式统一） */
 @media (min-width: 769px) {
-    /* 弹窗为 overlay 的 body 兄弟，用兄弟选择器 ~ 命中 */
     /* 1. “在线搜索”开关按钮（playlist-online-toggle） */
-    #playerOverlay.immersive ~ #playerPlaylistPopup .playlist-online-toggle {
+    #playerPlaylistPopup .playlist-online-toggle {
         border-radius: 12px !important;
     }
 
-    /* 全部折叠按钮高度与在线搜索按钮对齐（32px） */
-    #playerOverlay.immersive ~ #playerPlaylistPopup #playlistToggleAllBtn {
-        height: 32px !important;
-        min-height: 32px !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
+    /* 全部折叠/展开按钮：降低高度并与在线搜索按钮统一圆角 */
+    #playerPlaylistPopup #playlistToggleAllBtn {
+        display: inline-block !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        line-height: 26px !important;
+        padding: 0 12px !important;
+        border-radius: 12px !important;
         box-sizing: border-box !important;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
+        text-align: center !important;
+        white-space: nowrap;
+        vertical-align: middle;
     }
 
-    /* 2. 点击开关后出现的搜索输入框 */
-    #playerOverlay.immersive ~ #playerPlaylistPopup #mobileOnlineSearchInput {
+    /* 2. 在线搜索输入框 */
+    #playerPlaylistPopup #mobileOnlineSearchInput,
+    #playerPlaylistPopup #mobileOnlineSearchInput:focus,
+    #playerPlaylistPopup #mobileOnlineSearchInput:hover {
         border-radius: 12px !important;
     }
 
     /* 3. 搜索按钮 */
-    #playerOverlay.immersive ~ #playerPlaylistPopup #mobileOnlineSearchGoBtn {
+    #playerPlaylistPopup #mobileOnlineSearchGoBtn {
         border-radius: 12px !important;
     }
 
     /* 4. 搜索框清除按钮（×） */
-    #playerOverlay.immersive ~ #playerPlaylistPopup #mobileOnlineSearchClearBtn {
+    #playerPlaylistPopup #mobileOnlineSearchClearBtn {
         border-radius: 50% !important;
     }
 }/* ==================== 首次使用人机验证（新增） ==================== */
@@ -17431,7 +17468,6 @@ html body #playerInfoPopup select#lyricFontFamilySelect {
     #playerOverlay .player-cover-placeholder,
     #playerOverlay #playerCoverImg {
         -webkit-user-drag: none !important;
-        user-drag: none !important;
         -webkit-touch-callout: none !important;
         user-select: none !important;
         -webkit-user-select: none !important;
@@ -21218,6 +21254,93 @@ html.performance-mode .notice-refresh-btn.loading svg {
 .user-center-profile-row #usernameInput.is-truncated {
     text-align: left !important;
 }
+/* 移动端：导入歌曲 / 播放列表按钮改为左上 + 右下边缘高光 */
+@media (max-width: 768px) {
+    .player-topbar .player-import-btn,
+    .player-topbar .player-import-btn:hover,
+    .player-topbar .player-import-btn:active,
+    .player-topbar .player-import-btn:focus-visible,
+    .player-playlist-float .player-playlist-float-btn,
+    .player-playlist-float .player-playlist-float-btn:hover,
+    .player-playlist-float .player-playlist-float-btn:active,
+    .player-playlist-float .player-playlist-float-btn:focus-visible {
+        border-color: transparent !important;
+    }
+    .player-topbar .player-import-btn,
+    .player-playlist-float .player-playlist-float-btn {
+        box-shadow:
+            0 1px 3px rgba(0, 0, 0, 0.04),
+            inset 0.7px 0.7px 0 rgba(255, 255, 255, 0.92),
+            inset -0.7px -0.7px 0 rgba(255, 255, 255, 0.46) !important;
+    }
+    .player-topbar .player-import-btn:hover,
+    .player-playlist-float .player-playlist-float-btn:hover {
+        box-shadow:
+            0 2px 6px rgba(0, 0, 0, 0.06),
+            inset 0.7px 0.7px 0 rgba(255, 255, 255, 1),
+            inset -0.7px -0.7px 0 rgba(255, 255, 255, 0.60) !important;
+    }
+}
+/* 桌面端：主页 / 导入 / 在线 / 播放列表按钮与沉浸模式底栏应用同一对角高光配方 */
+@media (min-width: 769px) {
+    .player-topbar .player-back-btn,
+    .player-topbar .player-back-btn:hover,
+    .player-topbar .player-back-btn:active,
+    .player-topbar .player-back-btn:focus-visible,
+    .player-topbar .player-import-btn,
+    .player-topbar .player-import-btn:hover,
+    .player-topbar .player-import-btn:active,
+    .player-topbar .player-import-btn:focus-visible,
+    .player-topbar .player-online-search-btn,
+    .player-topbar .player-online-search-btn:hover,
+    .player-topbar .player-online-search-btn:active,
+    .player-topbar .player-online-search-btn:focus-visible,
+    .player-playlist-float .player-playlist-float-btn,
+    .player-playlist-float .player-playlist-float-btn:hover,
+    .player-playlist-float .player-playlist-float-btn:active,
+    .player-playlist-float .player-playlist-float-btn:focus-visible {
+        border-color: transparent !important;
+    }
+    .player-topbar .player-back-btn,
+    .player-topbar .player-import-btn,
+    .player-topbar .player-online-search-btn,
+    .player-playlist-float .player-playlist-float-btn {
+        box-shadow:
+            0 1px 3px rgba(0, 0, 0, 0.04),
+            inset 0.75px 0.75px 0 rgba(255, 255, 255, 0.92),
+            inset -0.75px -0.75px 0 rgba(255, 255, 255, 0.46) !important;
+    }
+    .player-topbar .player-back-btn:hover,
+    .player-topbar .player-import-btn:hover,
+    .player-topbar .player-online-search-btn:hover,
+    .player-playlist-float .player-playlist-float-btn:hover {
+        box-shadow:
+            0 2px 6px rgba(0, 0, 0, 0.06),
+            inset 0.75px 0.75px 0 rgba(255, 255, 255, 1),
+            inset -0.75px -0.75px 0 rgba(255, 255, 255, 0.60) !important;
+    }
+}
+/* 经典（OMP5）模式：恢复按钮可见边框（该模式按原设计不使用高光内阴影） */
+html.material-omp5 .player-topbar .player-back-btn,
+html.material-omp5 .player-topbar .player-import-btn,
+html.material-omp5 .player-topbar .player-online-search-btn,
+html.material-omp5 .player-playlist-float .player-playlist-float-btn,
+html.material-omp5 .player-topbar .player-back-btn:active,
+html.material-omp5 .player-topbar .player-import-btn:active,
+html.material-omp5 .player-topbar .player-online-search-btn:active,
+html.material-omp5 .player-playlist-float .player-playlist-float-btn:active,
+html.material-omp5 .player-topbar .player-back-btn:focus-visible,
+html.material-omp5 .player-topbar .player-import-btn:focus-visible,
+html.material-omp5 .player-topbar .player-online-search-btn:focus-visible,
+html.material-omp5 .player-playlist-float .player-playlist-float-btn:focus-visible {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+html.material-omp5 .player-topbar .player-back-btn:hover,
+html.material-omp5 .player-topbar .player-import-btn:hover,
+html.material-omp5 .player-topbar .player-online-search-btn:hover,
+html.material-omp5 .player-playlist-float .player-playlist-float-btn:hover {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+}
 </style>
 <script>
 /* 首次使用：根据 IP 所在地区自动设置界面语言（仅自动执行一次并持久化） */
@@ -21881,7 +22004,7 @@ html.performance-mode .notice-refresh-btn.loading svg {
                     </button>
                 </div>
             </div>
-            <input type="file" id="accountRestoreInput" accept=".json,application/json" style="display:none;">
+            <input type="file" id="accountRestoreInput" accept=".lin,.json,application/x-lin,application/json" style="display:none;">
             <div class="user-center-content">
                 <div class="user-center-profile-row">
                     <div class="avatar-upload-wrapper">
@@ -21946,7 +22069,7 @@ html.performance-mode .notice-refresh-btn.loading svg {
                         <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/></svg>
                     </div>
                     <div class="about-app-name" id="aboutAppName">Lin OMP</div>
-                    <div class="about-app-version" id="aboutAppVersion">2701.01150</div>
+                    <div class="about-app-version" id="aboutAppVersion">2701.01160</div>
                     <p class="about-intro" id="aboutIntro">收藏心动，旋律常伴</p>
                     <p class="about-contact" id="aboutContact">Lin &amp; AI辅助开发 / 邮箱：wlinlin2009@gmail.com</p>
                     <a class="about-github-link" href="https://github.com/lin090105/linomp" target="_blank" rel="noopener noreferrer">
@@ -22809,7 +22932,7 @@ html.performance-mode .notice-refresh-btn.loading svg {
                 <button class="oldversion-close-btn" id="closeBetaVersionBtn" title="关闭">×</button>
             </div>
             <div class="oldversion-intro" id="betaIntro">Beta 版可能存在不稳定情况，为控制切换风险并保证内测质量，以及让爱好此App的用户及时拥有最新体验，以下条件同时满足后，即可切换至 Beta 版本。</div>
-            <div class="beta-already-hint" id="betaAlreadyHint">当前已是Beta版（2701.01150），无需切换</div>
+            <div class="beta-already-hint" id="betaAlreadyHint">当前已是Beta版（2701.01160），无需切换</div>
             <div class="beta-requirements">
                 <div class="beta-req" id="betaReqLevel">
                     <span class="beta-req-icon"></span>
@@ -25942,7 +26065,7 @@ const accompVol = isMobile ? 100 : 70;
                         </ul>
                         <h4>四、账户数据的导出、恢复与清除</h4>
                         <ul>
-                            <li>导出：将账户信息与播放历史打包为本地 JSON 文件，由您自行保存；</li>
+                            <li>导出：将账户信息与播放历史打包为本地 .lin 文件（兼容旧版 .json 备份恢复），由您自行保存；</li>
                             <li>恢复：从本地备份文件还原，并覆盖本机当前账户数据；</li>
                             <li>清除：删除本机统计与历史记录，头像、昵称、ID 予以保留；清除后不可恢复。</li>
                         </ul>
@@ -25960,7 +26083,7 @@ const accompVol = isMobile ? 100 : 70;
             function openAboutOverlay() {
                 if (!aboutOverlay) return;
                 if (aboutAppVersion) {
-                    aboutAppVersion.textContent = window.__LINOMP_INTERNAL_VERSION || '2701.01150';
+                    aboutAppVersion.textContent = window.__LINOMP_INTERNAL_VERSION || '2701.01160';
                 }
                 aboutOverlay.classList.add('active');
                 document.body.classList.add('modal-open');
@@ -27012,17 +27135,38 @@ newNewBtn.addEventListener('click', function() {
                 }
                 const prompt = buildAiInterpretPrompt(name, singer, !!options.randomize);
                 const searchUrl = AI_INTERPRET_BASE_URL + encodeURIComponent(prompt);
+                const onSamePageNavigate = typeof options.onSamePageNavigate === 'function' ? options.onSamePageNavigate : null;
                 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
                     || (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
                 if (toast) toast('正在搜索：' + (singer ? singer + ' - ' + name : name), 'info');
                 if (isMobile) {
+                    if (onSamePageNavigate) onSamePageNavigate();
                     window.location.href = searchUrl;
                     return;
                 }
                 let opened = null;
-                try { opened = window.open(searchUrl, '_blank'); } catch (e) {}
+                if (!isMobile) {
+                    const popupW = Math.min(460, Math.max(320, window.screen.availWidth - 40));
+                    const popupH = Math.min(720, Math.max(560, window.screen.availHeight - 80));
+                    const left = Math.round((window.screen.availWidth - popupW) / 2 + (window.screen.availLeft || 0));
+                    const top = Math.round((window.screen.availHeight - popupH) / 2 + (window.screen.availTop || 0));
+                    const features = 'popup=yes,width=' + popupW + ',height=' + popupH
+                        + ',left=' + left + ',top=' + top
+                        + ',resizable=yes,scrollbars=yes';
+                    try { opened = window.open(searchUrl, 'linompAiInterpret', features); } catch (e) {}
+                    if (opened) {
+                        try { opened.focus(); } catch (e) {}
+                        return;
+                    }
+                    try { opened = window.open(searchUrl, '_blank'); } catch (e) {}
+                }
                 // 弹窗被浏览器拦截时回退到当前页跳转，避免无反应
-                if (!opened) window.location.href = searchUrl;
+                if (opened) {
+                    try { opened.focus(); } catch (e) {}
+                    return;
+                }
+                if (onSamePageNavigate) onSamePageNavigate();
+                window.location.href = searchUrl;
             }
             window.openAiInterpret = openAiInterpret;
 
@@ -27536,6 +27680,7 @@ newNewBtn.addEventListener('click', function() {
                         dailyUsage: User.data.dailyUsage || { date: todayStr(), count: 0 }
                     };
                     const payload = {
+                        format: 'lin',
                         type: 'linomp_account_backup',
                         version: 1,
                         exportedAt: Date.now(),
@@ -27544,13 +27689,13 @@ newNewBtn.addEventListener('click', function() {
                         listenStatsMs: Number(localStorage.getItem('lin_omp_listen_stats_total_ms')) || 0
                     };
                     const jsonStr = JSON.stringify(payload, null, 2);
-                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const blob = new Blob([jsonStr], { type: 'application/x-lin' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    const rawName = String(User.data.username || '').replace(/[\\/:*?"<>|]/g, '').trim();
+                    const rawName = String(User.data.username || '').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\.(lin|json)$/i, '').trim();
                     const fileName = 'Lin OMP账户' + (rawName ? '-' + rawName : '');
-                    a.download = fileName + '.json';
+                    a.download = fileName + '.lin';
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
@@ -27569,10 +27714,12 @@ newNewBtn.addEventListener('click', function() {
             accountRestoreInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
+                accountRestoreInput.value = '';
                 const reader = new FileReader();
                 reader.onload = (ev) => {
                     try {
-                        const data = JSON.parse(ev.target.result);
+                        const rawText = String(ev.target.result || '').replace(/^\uFEFF/, '');
+                        const data = JSON.parse(rawText);
                         if (!data || data.type !== 'linomp_account_backup' || !data.account || !data.account.id) {
                             showToast('备份文件格式无效', 'error');
                             return;
@@ -27587,8 +27734,8 @@ newNewBtn.addEventListener('click', function() {
                         User.data.totalExtracted = Math.max(0, Number(acc.totalExtracted) || 0);
                         const restoredDaily = acc.dailyUsage && typeof acc.dailyUsage === 'object' ? acc.dailyUsage : null;
                         User.data.dailyUsage = {
-                            date: typeof restoredDaily.date === 'string' ? restoredDaily.date : todayStr(),
-                            count: Math.max(0, Number(restoredDaily.count) || 0)
+                            date: (restoredDaily && typeof restoredDaily.date === 'string') ? restoredDaily.date : todayStr(),
+                            count: Math.max(0, Number(restoredDaily && restoredDaily.count) || 0)
                         };
                         User.save();
                         // 清洗并截断播放历史（保留 999 条，字段归一化）
@@ -27619,8 +27766,8 @@ newNewBtn.addEventListener('click', function() {
                         console.error('恢复账户失败:', err);
                         showToast('备份文件格式无效', 'error');
                     }
-                    accountRestoreInput.value = '';
                 };
+                reader.onerror = () => { showToast('备份文件读取失败', 'error'); };
                 reader.readAsText(file);
             });
 
@@ -28930,6 +29077,7 @@ newNewBtn.addEventListener('click', function() {
                             </svg>
                             <span>在线搜索</span>
                         </div>
+                        <button class="playlist-footer-btn" id="playlistOnlineSearchCloseBtn" type="button" title="关闭在线搜索" aria-label="关闭在线搜索">关闭</button>
                         <button class="playlist-footer-btn" id="playlistToggleAllBtn" title="全部折叠/展开" style="display:none;">全部折叠</button>
                     </div>
                 </div>
@@ -39255,7 +39403,7 @@ if (!coverLoaded && !gcRealCover(song) && !song._genCover) {
                 dragClone.style.left = rect.left + 'px';
                 dragClone.style.top = rect.top + 'px';
                 dragClone.style.margin = '0';
-                dragClone.style.zIndex = '10000';
+                dragClone.style.zIndex = '10000000';
                 dragClone.style.pointerEvents = 'none';
                 dragClone.style.opacity = '0';
                 dragClone.style.transform = 'scale(1.03)';
@@ -39791,7 +39939,7 @@ if (!coverLoaded && !gcRealCover(song) && !song._genCover) {
                 dragClone.style.top = rect.top + 'px';
                 dragClone.style.width = rect.width + 'px';
                 dragClone.style.margin = '0';
-                dragClone.style.zIndex = '10000';
+                dragClone.style.zIndex = '10000000';
                 dragClone.style.pointerEvents = 'none';
                 dragClone.style.opacity = '0';
                 dragClone.style.transform = 'scale(1.02)';
@@ -41517,29 +41665,35 @@ if (aiInterpretBtn) {
             return;
         }
 
-        // ---------- 保存播放状态（用于返回后恢复） ----------
-        try {
-            if (currentIndex >= 0 && playlist[currentIndex]) {
-                const data = {
-                    index: currentIndex,
-                    time: audioEl.currentTime || 0,
-                    playing: !audioEl.paused
-                };
-                sessionStorage.setItem('music_player_restore', JSON.stringify(data));
-                if (!audioEl.paused) {
-                    audioEl.pause();
-                    userPlayIntent = 'paused';
+        // ---------- 仅在当前页跳转时才保存状态并暂停；桌面端原生小窗/新标签打开时继续播放 ----------
+        function prepareSamePageNavigate() {
+            try {
+                if (currentIndex >= 0 && playlist[currentIndex]) {
+                    const data = {
+                        index: currentIndex,
+                        time: audioEl.currentTime || 0,
+                        playing: !audioEl.paused
+                    };
+                    sessionStorage.setItem('music_player_restore', JSON.stringify(data));
+                    if (!audioEl.paused) {
+                        audioEl.pause();
+                        userPlayIntent = 'paused';
+                    }
+                } else {
+                    sessionStorage.removeItem('music_player_restore');
                 }
-            } else {
-                sessionStorage.removeItem('music_player_restore');
+            } catch(e) {
+                try { sessionStorage.removeItem('music_player_restore'); } catch (_) {}
             }
-        } catch(e) {
-            sessionStorage.removeItem('music_player_restore');
         }
 
         // ---------- 跳转 ----------
         if (window.openAiInterpret) {
-            window.openAiInterpret(songName, artist, { toast: showPlayerToast, randomize: false });
+            window.openAiInterpret(songName, artist, {
+                toast: showPlayerToast,
+                randomize: false,
+                onSamePageNavigate: prepareSamePageNavigate
+            });
         }
     }
 
@@ -42525,12 +42679,13 @@ volumeBtn.addEventListener('click', function(e) {
         function syncQualityUI() {
             if (!qualityList) return;
             const autoOn = playerQualityPopup.classList.contains('auto-on');
+            const displayBr = autoOn ? audioBr : effectiveBr();
             qualityList.querySelectorAll('.quality-option-item').forEach(el => {
-                el.classList.toggle('active', !autoOn && el.dataset.br === audioBr);
+                el.classList.toggle('active', !autoOn && el.dataset.br === displayBr);
             });
             if (qualityBtn) {
-                qualityBtn.textContent = autoOn ? 'AU' : (qualityLabels[audioBr] || 'HQ');
-                qualityBtn.classList.toggle('quality-sci', autoOn || audioBr !== '128');
+                qualityBtn.textContent = autoOn ? 'AU' : (qualityLabels[displayBr] || 'HQ');
+                qualityBtn.classList.toggle('quality-sci', autoOn || displayBr !== '128');
             }
             requestAnimationFrame(updateQualityThumb);
         }
@@ -42587,8 +42742,7 @@ volumeBtn.addEventListener('click', function(e) {
                 } else {
                     eff = (cur._songBr && cur._qualityAvail[cur._songBr]) ? cur._songBr : audioBr;
                     if (!cur._qualityAvail[eff]) eff = top;
-                    cur._songBr = eff;
-                    if (eff !== audioBr) audioBr = eff;
+                    cur._songBr = eff; // 仅记住当前歌曲的实际生效档位，不改写全局默认偏好 audioBr
                 }
                 // 当前挂载链接实际带的档位（注入时可能用了记忆档/自动目标档）
                 const _m = cur.url && cur.url.match(/[?&]br=([^&]+)/);
@@ -47975,6 +48129,18 @@ if (window.innerWidth <= 768) {
             });
         }
 
+        // 播放列表在线搜索右下角关闭按钮：退出在线搜索并恢复播放列表
+        const playlistOnlineSearchCloseBtn = document.getElementById('playlistOnlineSearchCloseBtn');
+        if (playlistOnlineSearchCloseBtn) {
+            playlistOnlineSearchCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (playlistOnlineToggle) playlistOnlineToggle.classList.remove('active');
+                hideMobileOnlineSearch();
+                if (typeof syncFolderDragReadyState === 'function') syncFolderDragReadyState();
+                if (typeof syncPlaylistToggleAllButton === 'function') syncPlaylistToggleAllButton();
+            });
+        }
+
         // ============ 移动端：播放列表手动排序开关 ============
         const playlistSortToggle = document.getElementById('playlistSortToggle');
         if (playlistSortToggle) {
@@ -50990,7 +51156,7 @@ function setImmersive(on) {
 <script>
 (function() {
     // 1. 找到"更新日志"按钮
-    window.__LINOMP_INTERNAL_VERSION = '2701.01150';
+    window.__LINOMP_INTERNAL_VERSION = '2701.01160';
     const btn = document.getElementById('openChangelogBtn');
     if (!btn) return;   // 按钮不存在则退出，避免报错
 
@@ -53445,6 +53611,7 @@ function setImmersive(on) {
         '账户已恢复': 'Account restored',
         '账户数据已清除': 'Account data cleared',
         '备份文件格式无效': 'Invalid backup file format',
+        '备份文件读取失败': 'Failed to read backup file',
         '恢复失败：': 'Restore failed: ',
         '恢复将用备份账户替换当前账户，并覆盖本机播放历史，确定继续吗？': 'Restoring replaces the current account and overwrites local playback history. Continue?',
         '用户名已更新': 'Username updated',
@@ -53754,7 +53921,7 @@ function setImmersive(on) {
         /* —— Beta 资格 —— */
         '📋 资格评定页': '📋 Eligibility Check',
         'Beta 版可能存在不稳定情况，为控制切换风险并保证内测质量，以及让爱好此App的用户及时拥有最新体验，以下条件同时满足后，即可切换至 Beta 版本。': 'The Beta channel may be unstable. To control switching risk and keep beta quality high — and to give devoted users early access — all conditions below must be met before switching to Beta.',
-        '当前已是Beta版（2701.01150），无需切换': 'You are already on Beta (2701.01150); no switch needed',
+        '当前已是Beta版（2701.01160），无需切换': 'You are already on Beta (2701.01160); no switch needed',
         '等级达成 Lv.3': 'Reach Lv.3',
         '听歌时长满 30 分钟': 'Listen for 30+ minutes',
         '立即切换': 'Switch Now',
@@ -53791,7 +53958,7 @@ function setImmersive(on) {
         '在线歌曲、歌词与封面来自您所配置的音源 API（如 Meting 协议接口），搜索与播放需要向该接口请求对应数据；': 'Online songs, lyrics and covers come from the source API you configured (e.g. a Meting endpoint); search and playback request data from that endpoint;',
         '用户中心显示的地区信息，通过第三方定位接口根据访问 IP 解析得到，结果仅在本机展示，不上传您的账户信息；该接口自身的数据处理规则以其公开条款为准。': 'The region shown in Account is resolved from your IP by a third-party geo API; the result is only displayed locally and your account data is not uploaded; that API follows its own public terms.',
         '四、账户数据的导出、恢复与清除': 'IV. Export, Restore and Clear',
-        '导出：将账户信息与播放历史打包为本地 JSON 文件，由您自行保存；': 'Export: pack account info and playback history into a local JSON file you keep yourself;',
+        '导出：将账户信息与播放历史打包为本地 .lin 文件（兼容旧版 .json 备份恢复），由您自行保存；': 'Export: pack account info and playback history into a local .lin file (legacy .json backups can also be restored) that you keep yourself;',
         '恢复：从本地备份文件还原，并覆盖本机当前账户数据；': 'Restore: restore from a local backup file, overwriting current account data on this device;',
         '清除：删除本机统计与历史记录，头像、昵称、ID 予以保留；清除后不可恢复。': 'Clear: delete local stats and history while keeping avatar, nickname and ID; this cannot be undone.',
         '五、不收集的信息': 'V. What Is Never Collected',
