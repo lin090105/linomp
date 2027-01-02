@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2027-01-02T12:02:00+08:00",
+  "updatedAt": "2027-01-02T12:04:00+08:00",
   "notices": [
     {
       "id": "welcome-linomp-beta-2027-01-02-v2",
@@ -14,7 +14,7 @@
         "en": "Welcome to Lin OMP"
       },
       "content": {
-        "zh": "欢迎使用！欢迎使用 Lin OMP 音乐播放器！\n\n感谢你一直以来的支持与陪伴，愿你在这里享受更轻松、更愉快的音乐播放体验。无论是播放本地音乐，或者在线收听，还是体验唱片模式与多样音效，我们都希望为你带来顺手而愉悦的体验。\n\n期待与你一起见证更多好用的功能，也欢迎随时分享你的想法与建议。\n\n6.5.0正式版即将推出！",
+        "zh": "欢迎使用！欢迎使用 Lin OMP 音乐播放器！\n\n感谢你一直以来的支持与陪伴，愿你在这里享受更轻松、更愉快的音乐播放体验。无论是播放本地音乐，或者在线收听，还是体验唱片模式与多样音效，我们都希望为你带来顺手而愉悦的体验。\n\n期待与你一起见证更多好用的功能，也欢迎随时分享你的想法与建议。\n\n6.5.0正式版即将推出了！",
         "en": "Welcome! Welcome to the Lin OMP Music Player!\n\nThank you for your continued support and company. We hope you enjoy a lighter and more enjoyable music playback experience here. Whether you're playing local music, listening online, or trying out Vinyl Mode and a variety of sound effects, we hope everything feels smooth and delightful.\n\nWe look forward to bringing you more useful features together, and we'd love to hear your ideas and suggestions anytime.\n\nThe official 6.5.0 release is coming soon!"
       }
     }
